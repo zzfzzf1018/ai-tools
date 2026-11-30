@@ -1,6 +1,9 @@
 import { useCallback, useRef, type ReactNode } from 'react';
 import type { Activity, Band } from '../content/types';
 import { BodyMapActivity } from './bodymap/BodyMapActivity';
+import { BreatheActivity } from './breathe/BreatheActivity';
+import { BuilderActivity } from './builder/BuilderActivity';
+import { CalmPlayActivity } from './calmplay/CalmPlayActivity';
 import { ChoiceActivity } from './choice/ChoiceActivity';
 import { MatchActivity } from './match/MatchActivity';
 import { MoodMapActivity } from './moodmap/MoodMapActivity';
@@ -8,7 +11,9 @@ import { OrderActivity } from './order/OrderActivity';
 import { PerspectiveActivity } from './perspective/PerspectiveActivity';
 import { ScaleActivity } from './scale/ScaleActivity';
 import { SortActivity } from './sort/SortActivity';
+import { StoryActivity } from './story/StoryActivity';
 import { ThoughtActivity } from './thought/ThoughtActivity';
+import { ToneActivity } from './tone/ToneActivity';
 import type { ActivityEvent } from './types';
 
 export interface ActivityHostProps {
@@ -19,7 +24,7 @@ export interface ActivityHostProps {
   endingsSeen?: readonly string[];
 }
 
-export function ActivityHost({ activity, band, onDone, onEvent }: ActivityHostProps) {
+export function ActivityHost({ activity, band, onDone, onEvent, endingsSeen }: ActivityHostProps) {
   const finished = useRef(false);
   const done = useCallback(() => {
     if (finished.current) return;
@@ -57,15 +62,21 @@ export function ActivityHost({ activity, band, onDone, onEvent }: ActivityHostPr
     case 'perspective':
       content = <PerspectiveActivity activity={activity} {...shared} />;
       break;
-    default:
-      content = (
-        <>
-          <p>这个练习还在准备中。</p>
-          <button type="button" className="btn btn-secondary" onClick={done}>
-            先跳过
-          </button>
-        </>
-      );
+    case 'tone':
+      content = <ToneActivity activity={activity} {...shared} />;
+      break;
+    case 'builder':
+      content = <BuilderActivity activity={activity} {...shared} />;
+      break;
+    case 'story':
+      content = <StoryActivity activity={activity} {...shared} endingsSeen={endingsSeen} />;
+      break;
+    case 'breathe':
+      content = <BreatheActivity activity={activity} {...shared} />;
+      break;
+    case 'calmplay':
+      content = <CalmPlayActivity activity={activity} {...shared} />;
+      break;
   }
 
   return (

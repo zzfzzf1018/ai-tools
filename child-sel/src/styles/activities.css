@@ -575,3 +575,197 @@
     margin: 0 auto;
   }
 }
+
+/* 选语气 */
+.tone-step {
+  margin: 0;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.chip[data-tried='true']:not([aria-pressed='true'])::after {
+  content: ' ·试过';
+  font-weight: 500;
+  font-size: 0.8em;
+}
+
+/* 拼一句话 */
+.builder-slots {
+  display: grid;
+  gap: 12px;
+}
+
+.builder-slot {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: var(--radius-chip);
+  background: var(--surface-alt);
+}
+
+.builder-lead {
+  padding: 0;
+  font-weight: 800;
+}
+
+.builder-free {
+  margin: 0;
+}
+
+.builder-sentence {
+  max-width: 40em;
+  padding: 14px 18px;
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  border: 2px solid var(--brand);
+}
+
+.builder-sentence-label {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.builder-sentence p {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+/* 分支故事 */
+.story-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.story-title {
+  margin: 0;
+}
+
+.story-count {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.story-node {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 40em;
+  padding: 16px 18px;
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+
+.story-node p {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.story-ending {
+  display: grid;
+  gap: 8px;
+}
+
+.story-ending-title {
+  margin: 0;
+  font-weight: 800;
+  font-size: 1.15rem;
+}
+
+/* 呼吸节拍器 */
+.breath {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 12px 0;
+}
+
+.breath-circle {
+  display: grid;
+  place-items: center;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: var(--bg-deep);
+  transform: scale(0.7);
+  transition-property: transform;
+  transition-timing-function: ease-in-out;
+  font-size: 3rem;
+}
+
+.breath-circle[data-phase='inhale'],
+.breath-circle[data-phase='hold'] {
+  transform: scale(1);
+}
+
+.breath-circle[data-phase='exhale'],
+.breath-circle[data-phase='idle'] {
+  transform: scale(0.7);
+}
+
+.breath-status {
+  text-align: center;
+}
+
+.breath-cue {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.breath-meta {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.breath-count {
+  font-size: 1.4rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+/* 点灯笼 */
+.lantern-game {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+
+.lantern-sky {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  width: min(320px, 100%);
+  height: 220px;
+  padding-bottom: 12px;
+  border-radius: var(--radius-panel);
+  background: linear-gradient(#1c2a55, #3d4f8a);
+  overflow: hidden;
+}
+
+.lantern {
+  font-size: 3rem;
+  line-height: 1;
+}
+
+.lantern-status,
+.lantern-count {
+  margin: 0;
+  text-align: center;
+}
+
+.lantern-count {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.lantern-button {
+  touch-action: none;
+  user-select: none;
+}
