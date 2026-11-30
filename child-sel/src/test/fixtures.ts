@@ -2,9 +2,12 @@ import type {
   Band,
   BodyMapActivity,
   ChoiceActivity,
+  MatchActivity,
   Mission,
   MoodMapActivity,
+  OrderActivity,
   PerspectiveActivity,
+  ScaleActivity,
   SortActivity,
   StoryActivity,
   ThoughtActivity,
@@ -21,6 +24,45 @@ export function choiceActivity(id: string, band: Band = 'junior'): ChoiceActivit
     options.push({ id: 'd', text: '找朋友聊聊', kind: 'helpful', feedback: '说出来会轻松一点。' });
   }
   return { type: 'choice', id, prompt: '同桌碰倒了你的水杯。你会先做什么？', options };
+}
+
+export function matchActivity(id: string): MatchActivity {
+  return {
+    type: 'match',
+    id,
+    prompt: '把表情和名字连起来。',
+    pairs: [
+      { id: 'p1', left: '😊', right: '开心' },
+      { id: 'p2', left: '😢', right: '难过' },
+      { id: 'p3', left: '😠', right: '生气' },
+    ],
+  };
+}
+
+export function orderActivity(id: string): OrderActivity {
+  return {
+    type: 'order',
+    id,
+    prompt: '道歉的时候，先说哪一句？',
+    steps: [
+      { id: 's1', text: '说出我做了什么' },
+      { id: 's2', text: '说出你的感受' },
+      { id: 's3', text: '说对不起' },
+    ],
+    hint: '先说清楚发生了什么。',
+  };
+}
+
+export function scaleActivity(id: string): ScaleActivity {
+  return {
+    type: 'scale',
+    id,
+    prompt: '积木倒了，你的生气有多大？',
+    min: 1,
+    max: 5,
+    labels: ['一点点', '很大'],
+    explain: '每个人的心情音量都不一样。',
+  };
 }
 
 export function sortActivity(id: string): SortActivity {

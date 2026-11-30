@@ -6,6 +6,7 @@ import './styles/base.css';
 import './styles/components.css';
 import './styles/welcome.css';
 import './styles/home.css';
+import './styles/activities.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element');
