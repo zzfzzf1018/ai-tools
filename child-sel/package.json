@@ -19,7 +19,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "content:overlap": "node tools/check-overlap.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
