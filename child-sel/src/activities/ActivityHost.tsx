@@ -1,10 +1,14 @@
 import { useCallback, useRef, type ReactNode } from 'react';
 import type { Activity, Band } from '../content/types';
+import { BodyMapActivity } from './bodymap/BodyMapActivity';
 import { ChoiceActivity } from './choice/ChoiceActivity';
 import { MatchActivity } from './match/MatchActivity';
+import { MoodMapActivity } from './moodmap/MoodMapActivity';
 import { OrderActivity } from './order/OrderActivity';
+import { PerspectiveActivity } from './perspective/PerspectiveActivity';
 import { ScaleActivity } from './scale/ScaleActivity';
 import { SortActivity } from './sort/SortActivity';
+import { ThoughtActivity } from './thought/ThoughtActivity';
 import type { ActivityEvent } from './types';
 
 export interface ActivityHostProps {
@@ -40,6 +44,18 @@ export function ActivityHost({ activity, band, onDone, onEvent }: ActivityHostPr
       break;
     case 'scale':
       content = <ScaleActivity activity={activity} {...shared} />;
+      break;
+    case 'bodymap':
+      content = <BodyMapActivity activity={activity} {...shared} />;
+      break;
+    case 'moodmap':
+      content = <MoodMapActivity activity={activity} {...shared} />;
+      break;
+    case 'thought':
+      content = <ThoughtActivity activity={activity} {...shared} />;
+      break;
+    case 'perspective':
+      content = <PerspectiveActivity activity={activity} {...shared} />;
       break;
     default:
       content = (
