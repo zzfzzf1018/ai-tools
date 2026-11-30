@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist-single/
+release/
+release-assets/
+coverage/
+playwright-report/
+test-results/
+package-lock.json
+docs/superpowers/
