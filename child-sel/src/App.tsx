@@ -1,7 +1,95 @@
-export default function App() {
+import type { ReactNode } from 'react';
+import { Layout, useThemeSync, NOTICE_TEXT } from './app/Layout';
+import { useRoute, type Route } from './app/router';
+import { SpeechProvider } from './app/speech';
+import { AppStoreProvider, useAppStore } from './app/store';
+import { Notice } from './components/Notice';
+import { HomePage } from './features/home/HomePage';
+import { WelcomePage } from './features/welcome/WelcomePage';
+
+function SpeechBridge({ children }: { children: ReactNode }) {
+  const { profile } = useAppStore();
+  return <SpeechProvider rate={profile?.settings.rate ?? 1}>{children}</SpeechProvider>;
+}
+
+function NotFound() {
   return (
-    <main className="app-shell">
-      <h1>心语小镇</h1>
-    </main>
+    <section className="page page-narrow">
+      <h1>没有找到这个地方</h1>
+      <p>这条路走不通，回到小镇再看看吧。</p>
+      <a className="btn btn-primary" href="#/home">
+        回到小镇
+      </a>
+    </section>
+  );
+}
+
+function Upcoming({ title }: { title: string }) {
+  return (
+    <section className="page page-narrow">
+      <h1>{title}</h1>
+      <a className="btn btn-secondary" href="#/home">
+        回到小镇
+      </a>
+    </section>
+  );
+}
+
+function RoutedPage({ route }: { route: Route }) {
+  switch (route.name) {
+    case 'welcome':
+      return <WelcomePage />;
+    case 'home':
+      return <HomePage />;
+    case 'area':
+      return <Upcoming title="区域" />;
+    case 'mission':
+      return <Upcoming title="关卡" />;
+    case 'checkin':
+      return <Upcoming title="记一记心情" />;
+    case 'tools':
+      return <Upcoming title="冷静工具箱" />;
+    case 'help':
+      return <Upcoming title="求助站" />;
+    case 'me':
+      return <Upcoming title="我的小屋" />;
+    case 'parent':
+      return <Upcoming title="家长区" />;
+    case 'what-parents-see':
+      return <Upcoming title="家长能看到什么" />;
+    case 'not-found':
+      return <NotFound />;
+  }
+}
+
+function Shell() {
+  const { profile, notice, dismissNotice } = useAppStore();
+  const route = useRoute();
+  useThemeSync(profile);
+  const open = route.name === 'parent' || route.name === 'what-parents-see';
+  if (!profile && !open) {
+    return (
+      <div className="app-frame">
+        {notice && <Notice message={NOTICE_TEXT[notice]} onDismiss={dismissNotice} />}
+        <main id="main" className="app-main">
+          <WelcomePage />
+        </main>
+      </div>
+    );
+  }
+  return (
+    <Layout>
+      <RoutedPage route={route} />
+    </Layout>
+  );
+}
+
+export default function App({ storage, now }: { storage?: Storage | null; now?: () => Date }) {
+  return (
+    <AppStoreProvider storage={storage} now={now}>
+      <SpeechBridge>
+        <Shell />
+      </SpeechBridge>
+    </AppStoreProvider>
   );
 }

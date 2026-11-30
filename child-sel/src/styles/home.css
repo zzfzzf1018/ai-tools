@@ -1,0 +1,305 @@
+/* 首页：探索模式的邮票小镇、进阶模式的线路图 */
+.home-hero {
+  display: grid;
+  gap: 18px;
+  padding: 8px 0 4px;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.windows-line {
+  color: var(--ink-soft);
+  margin: 0;
+}
+
+.town-map {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.town-map > li {
+  filter: drop-shadow(0 3px 0 rgb(34 48 94 / 0.14));
+}
+
+.stamp {
+  --r: 7px;
+  --stamp-color: var(--brand);
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-height: 176px;
+  height: 100%;
+  padding: 28px 26px 24px;
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  -webkit-mask:
+    radial-gradient(var(--r), #0000 98%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) /
+      calc(3 * var(--r)) calc(3 * var(--r)),
+    linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r));
+  mask:
+    radial-gradient(var(--r), #0000 98%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) /
+      calc(3 * var(--r)) calc(3 * var(--r)),
+    linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r));
+}
+
+.stamp::before {
+  content: '';
+  position: absolute;
+  inset: 13px;
+  border: 2px solid var(--stamp-color);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.stamp:focus-visible {
+  outline: none;
+}
+
+.stamp:focus-visible::before {
+  border-width: 4px;
+  border-color: var(--focus);
+}
+
+.stamp:hover .stamp-place {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.stamp-self {
+  --stamp-color: var(--area-self);
+}
+
+.stamp-manage {
+  --stamp-color: var(--area-manage);
+}
+
+.stamp-others {
+  --stamp-color: var(--area-others);
+}
+
+.stamp-relate {
+  --stamp-color: var(--area-relate);
+}
+
+.stamp-decide {
+  --stamp-color: var(--area-decide);
+}
+
+.stamp-help {
+  --stamp-color: var(--ink);
+  background: var(--highlight);
+}
+
+.stamp-emoji {
+  font-size: 2.3rem;
+  line-height: 1.1;
+  margin-bottom: 6px;
+}
+
+.stamp-place {
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.stamp-skill {
+  color: var(--ink-soft);
+}
+
+.stamp-help .stamp-skill {
+  color: var(--ink);
+}
+
+.stamp-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.stamp-progress::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--stamp-color);
+}
+
+@media (max-width: 760px) {
+  .town-map {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@media (max-width: 440px) {
+  .town-map {
+    grid-template-columns: 1fr;
+  }
+
+  .stamp {
+    min-height: 0;
+  }
+}
+
+/* 进阶模式：五条线路 */
+.metro {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.metro-line {
+  --line-color: var(--area-self);
+  display: grid;
+  grid-template-columns: minmax(150px, 190px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.line-self {
+  --line-color: var(--area-self);
+}
+
+.line-manage {
+  --line-color: var(--area-manage);
+}
+
+.line-others {
+  --line-color: var(--area-others);
+}
+
+.line-relate {
+  --line-color: var(--area-relate);
+}
+
+.line-decide {
+  --line-color: var(--area-decide);
+}
+
+.metro-section a.line-badge {
+  display: grid;
+  gap: 2px;
+  padding: 10px 14px;
+  border-left: 6px solid var(--line-color);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.line-name {
+  font-weight: 800;
+}
+
+.line-place,
+.line-progress {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.line-progress {
+  font-variant-numeric: tabular-nums;
+}
+
+.metro-track {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.metro-track::before {
+  content: '';
+  position: absolute;
+  left: 12.5%;
+  right: 12.5%;
+  top: 11px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line-color);
+}
+
+.metro-section a.station {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 0 6px 6px;
+  text-align: center;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.station-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 6px solid var(--line-color);
+  background: var(--surface);
+}
+
+.station.is-done .station-dot {
+  background: var(--line-color);
+  box-shadow: inset 0 0 0 4px var(--surface);
+}
+
+.station-name {
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.station:hover .station-name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.help-line {
+  margin-top: 18px;
+}
+
+@media (max-width: 760px) {
+  .metro-line {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .metro-track {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .metro-track::before {
+    left: 11px;
+    right: auto;
+    top: 14px;
+    bottom: 14px;
+    width: 6px;
+    height: auto;
+  }
+
+  .metro-section a.station {
+    grid-template-columns: 28px minmax(0, 1fr);
+    justify-items: start;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 0;
+    text-align: left;
+  }
+}
