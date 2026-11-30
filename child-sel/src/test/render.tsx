@@ -44,7 +44,7 @@ export function renderWithStore(
     storage = seededStorage(),
     now = () => TEST_NOW,
     speech = createSpeech({}),
-  }: { storage?: MemoryStorage | null; now?: () => Date; speech?: SpeechController } = {},
+  }: { storage?: MemoryStorage; now?: () => Date; speech?: SpeechController } = {},
 ) {
   const result = render(
     <AppStoreProvider storage={storage} now={now}>

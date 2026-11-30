@@ -4,7 +4,9 @@ import { useRoute, type Route } from './app/router';
 import { SpeechProvider } from './app/speech';
 import { AppStoreProvider, useAppStore } from './app/store';
 import { Notice } from './components/Notice';
+import { AreaPage } from './features/area/AreaPage';
 import { HomePage } from './features/home/HomePage';
+import { MissionPlayer } from './features/mission/MissionPlayer';
 import { WelcomePage } from './features/welcome/WelcomePage';
 
 function SpeechBridge({ children }: { children: ReactNode }) {
@@ -42,9 +44,9 @@ function RoutedPage({ route }: { route: Route }) {
     case 'home':
       return <HomePage />;
     case 'area':
-      return <Upcoming title="区域" />;
+      return <AreaPage areaId={route.areaId} />;
     case 'mission':
-      return <Upcoming title="关卡" />;
+      return <MissionPlayer missionId={route.missionId} />;
     case 'checkin':
       return <Upcoming title="记一记心情" />;
     case 'tools':

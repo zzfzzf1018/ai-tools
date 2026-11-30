@@ -1,8 +1,9 @@
 import { useAppStore } from '../../app/store';
 import { Guide } from '../../components/Guide';
-import { AREAS } from '../../content/areas';
+import { AREAS, areaById } from '../../content/areas';
 import { missionsFor } from '../../content';
 import type { AreaId, Mission } from '../../content/types';
+import { recommendMission } from '../../lib/recommend';
 import type { Profile } from '../../lib/schema';
 
 export const MISSIONS_PER_AREA = 4;
@@ -17,6 +18,29 @@ export function areaProgress(
 ): { done: number; missions: Mission[] } {
   const missions = missionsFor(profile.band, areaId);
   return { done: missions.filter((mission) => isCompleted(profile, mission.id)).length, missions };
+}
+
+function TodayPick({ profile }: { profile: Profile }) {
+  const { now } = useAppStore();
+  const missions = missionsFor(profile.band);
+  const pick = recommendMission(profile, missions, now());
+  const mission = pick ? missions.find((entry) => entry.id === pick.missionId) : undefined;
+  if (!pick || !mission) return null;
+  const area = areaById(mission.area);
+  return (
+    <section className="today-pick" aria-labelledby="today-pick-title">
+      <h2 id="today-pick-title" className="today-pick-label">
+        今天推荐
+      </h2>
+      <a className="today-pick-card" href={`#/mission/${mission.id}`}>
+        <span className="today-pick-emoji" aria-hidden="true">
+          {area?.emoji}
+        </span>
+        <span className="today-pick-title">{mission.title}</span>
+        <span className="today-pick-reason">{pick.reason}</span>
+      </a>
+    </section>
+  );
 }
 
 function JuniorHome({ profile }: { profile: Profile }) {
@@ -34,6 +58,8 @@ function JuniorHome({ profile }: { profile: Profile }) {
           {windows > 0 ? `小镇已经亮起 ${windows} 扇窗` : '记一次心情，小镇就会亮起一扇窗'}
         </p>
       </section>
+
+      <TodayPick profile={profile} />
 
       <section className="town" aria-labelledby="town-title">
         <h2 id="town-title" className="section-title">
@@ -86,6 +112,8 @@ function SeniorHome({ profile }: { profile: Profile }) {
           </a>
         </div>
       </section>
+
+      <TodayPick profile={profile} />
 
       <section className="metro-section" aria-labelledby="metro-title">
         <h2 id="metro-title" className="section-title">
