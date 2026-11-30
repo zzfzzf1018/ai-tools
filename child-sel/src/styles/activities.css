@@ -310,8 +310,9 @@
 }
 
 .body-spot.is-marked {
-  border-color: var(--area-self);
-  background: var(--note);
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--brand-ink);
 }
 
 .body-spot[aria-pressed='true'] {
