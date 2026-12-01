@@ -1,0 +1,120 @@
+name: 心语小镇 (child-sel) CI and Release
+
+on:
+  push:
+    branches: [main]
+    paths: ["child-sel/**", ".github/workflows/child-sel-release.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["child-sel/**", ".github/workflows/child-sel-release.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: child-sel-${{ github.workflow }}-${{ github.ref }}
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    outputs:
+      publish: ${{ steps.plan.outputs.publish }}
+      tag: ${{ steps.plan.outputs.tag }}
+      version: ${{ steps.version.outputs.version }}
+    defaults:
+      run:
+        working-directory: child-sel
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: child-sel/package-lock.json
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: "8.0.x"
+      - run: dotnet tool restore
+      - run: npm ci --no-audit --no-fund
+      - id: plan
+        run: npm run release:plan
+        env:
+          CHILD_SEL_BEFORE_SHA: ${{ github.event.before }}
+      - id: version
+        run: npm run release:version
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run test:version
+      - run: npm run content:overlap
+      - run: npm audit --audit-level=high
+      - run: npx playwright install chromium
+      - run: npm run test:e2e
+      - run: npm run build:all
+      - run: npm run test:dist
+      - name: Test unpacked desktop app
+        env:
+          DESKTOP_EXECUTABLE: ${{ github.workspace }}/child-sel/release/win-unpacked/HeartTalk Town.exe
+        run: npm run test:desktop
+      - name: Test portable executable
+        env:
+          DESKTOP_EXECUTABLE: ${{ github.workspace }}/child-sel/release/HeartTalk-Town-${{ steps.version.outputs.version }}-x64-portable.exe
+        run: npm run test:desktop
+      - run: npm run release:prepare
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+      - name: Generate release notes
+        if: steps.plan.outputs.publish == 'true'
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+        run: node scripts/release-notes.cjs $env:RELEASE_VERSION release-assets/release-notes.md
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: child-sel-${{ steps.version.outputs.version }}
+          path: child-sel/release-assets/*
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: failure()
+        with:
+          name: child-sel-test-results
+          path: |
+            child-sel/playwright-report/
+            child-sel/test-results/
+          retention-days: 7
+
+  publish:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.verify.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: child-sel-${{ needs.verify.outputs.version }}
+          path: assets
+      - name: Verify and publish release
+        working-directory: assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.verify.outputs.tag }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          TARGET_SHA: ${{ github.sha }}
+        run: |
+          sha256sum --check SHA256SUMS.txt
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists."
+            exit 1
+          fi
+          mv release-notes.md ../release-notes.md
+          gh release create "$TAG" ./* --target "$TARGET_SHA" --draft --title "心语小镇 $VERSION" --notes-file ../release-notes.md
+          gh release edit "$TAG" --draft=false --latest=false

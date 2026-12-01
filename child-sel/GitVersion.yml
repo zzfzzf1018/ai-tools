@@ -1,0 +1,12 @@
+tag-prefix: '^child-sel-v'
+update-build-number: false
+commit-message-incrementing: Disabled
+branches:
+  main:
+    increment: Patch
+    label: ''
+    prevent-increment:
+      when-current-commit-tagged: true
+  unknown:
+    prevent-increment:
+      when-current-commit-tagged: true
