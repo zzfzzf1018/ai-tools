@@ -9,21 +9,17 @@ function withoutNotebook({ notes, notebookLock, ...rest }: Profile) {
 }
 
 export function exportBackup(data: AppData, appVersion: string, now: Date): string {
-  return JSON.stringify(
-    {
-      app: 'hearttalk-town',
-      appVersion,
+  return JSON.stringify({
+    app: 'hearttalk-town',
+    appVersion,
+    schemaVersion: SCHEMA_VERSION,
+    exportedAt: now.toISOString(),
+    data: {
       schemaVersion: SCHEMA_VERSION,
-      exportedAt: now.toISOString(),
-      data: {
-        schemaVersion: SCHEMA_VERSION,
-        activeProfileId: data.activeProfileId,
-        profiles: data.profiles.map(withoutNotebook),
-      },
+      activeProfileId: data.activeProfileId,
+      profiles: data.profiles.map(withoutNotebook),
     },
-    null,
-    2,
-  );
+  });
 }
 
 type BackupError = 'too-large' | 'not-json' | 'wrong-app' | 'unknown-version' | 'invalid';

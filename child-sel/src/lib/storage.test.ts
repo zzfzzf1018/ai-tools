@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { STORAGE_KEY, createEmptyData, createProfile } from './schema';
-import { loadData, saveData } from './storage';
+import { CORRUPT_KEY_PREFIX, STORAGE_KEY, createEmptyData, createProfile } from './schema';
+import { eraseData, loadData, saveData } from './storage';
 
 const NOW = new Date('2026-11-30T10:00:00+08:00');
 
@@ -32,6 +32,17 @@ class MemoryStorage implements Storage {
 }
 
 describe('storage', () => {
+  it('erases the primary record and all app recovery copies, not other site data', () => {
+    const storage = new MemoryStorage();
+    storage.setItem(STORAGE_KEY, 'profile');
+    storage.setItem(`${CORRUPT_KEY_PREFIX}1`, 'private');
+    storage.setItem(`${CORRUPT_KEY_PREFIX}2`, 'private');
+    storage.setItem('another-app', 'keep');
+    expect(eraseData(storage)).toBe(true);
+    expect(storage.keys()).toEqual(['another-app']);
+    expect(eraseData(null)).toBe(false);
+  });
+
   it('returns fresh data when nothing is stored', () => {
     const result = loadData(new MemoryStorage(), NOW);
     expect(result.persist).toBe(true);

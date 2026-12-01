@@ -54,6 +54,20 @@ test('the calm sheet does not reset a mission in progress', async ({ page }) => 
   await expect(step).toBeVisible();
 });
 
+test('a second tab waits rather than writing a stale profile snapshot', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/');
+  await createChild(page);
+  const second = await context.newPage();
+  await second.goto('/');
+  await expect(second.getByRole('status')).toContainText('请关闭那个窗口');
+  await checkIn(page);
+  await page.close();
+  await expect(second.getByText('小镇已经亮起 1 扇窗')).toBeVisible();
+});
+
 test('a parent PIN does not expose a child notebook, and leaving locks the parent area', async ({
   page,
 }) => {

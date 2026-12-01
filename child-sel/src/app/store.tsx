@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import type { AppData, Profile } from '../lib/schema';
-import { getBrowserStorage, loadData, saveData, type LoadNotice } from '../lib/storage';
+import { eraseData, getBrowserStorage, loadData, saveData, type LoadNotice } from '../lib/storage';
 import { activeProfile, reducer, type Action } from './actions';
 
 export type StoreNotice = LoadNotice | 'save-failed';
@@ -17,6 +17,7 @@ export interface AppStore {
   data: AppData;
   profile: Profile | null;
   dispatch(action: Action): void;
+  clearLocalData(): boolean;
   notice: StoreNotice | null;
   dismissNotice(): void;
   now(): Date;
@@ -61,6 +62,7 @@ export function AppStoreProvider({
   });
   const [state, setState] = useState<StoreState>(environment.initial);
   const latest = useRef<StoreState>(environment.initial);
+  const persist = useRef(environment.persist);
 
   const commit = useCallback((next: StoreState) => {
     latest.current = next;
@@ -73,7 +75,7 @@ export function AppStoreProvider({
       const data = reducer(current.data, action);
       if (data === current.data) return;
       let notice = current.notice;
-      if (environment.persist) {
+      if (persist.current) {
         const saved = saveData(environment.storage, data);
         if (!saved.ok) notice = 'save-failed';
       }
@@ -81,6 +83,13 @@ export function AppStoreProvider({
     },
     [commit, environment],
   );
+
+  const clearLocalData = useCallback(() => {
+    if (!eraseData(environment.storage)) return false;
+    persist.current = true;
+    commit({ data: reducer(latest.current.data, { type: 'data/clear' }), notice: null });
+    return true;
+  }, [commit, environment]);
 
   const dismissNotice = useCallback(() => {
     if (latest.current.notice) commit({ ...latest.current, notice: null });
@@ -91,11 +100,12 @@ export function AppStoreProvider({
       data: state.data,
       profile: activeProfile(state.data),
       dispatch,
+      clearLocalData,
       notice: state.notice,
       dismissNotice,
       now: environment.now,
     }),
-    [state, dispatch, dismissNotice, environment],
+    [state, dispatch, clearLocalData, dismissNotice, environment],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

@@ -15,7 +15,7 @@ const ERRORS = {
 };
 
 export function BackupPanel() {
-  const { data, now, dispatch } = useAppStore();
+  const { data, now, dispatch, clearLocalData } = useAppStore();
   const [message, setMessage] = useState('');
   const [incoming, setIncoming] = useState<{ data: AppData; dropped: number } | null>(null);
   const [clear, setClear] = useState(0);
@@ -25,9 +25,14 @@ export function BackupPanel() {
 
   function download() {
     const date = now();
-    const url = URL.createObjectURL(
-      new Blob([exportBackup(data, __APP_VERSION__, date)], { type: 'application/json' }),
-    );
+    const backup = new Blob([exportBackup(data, __APP_VERSION__, date)], {
+      type: 'application/json',
+    });
+    if (backup.size > LIMITS.importBytes) {
+      setMessage('这份备份超过 2 MB，无法重新导入，因此没有下载。你的记录没有被修改。');
+      return;
+    }
+    const url = URL.createObjectURL(backup);
     try {
       const link = document.createElement('a');
       link.href = url;
@@ -114,8 +119,12 @@ export function BackupPanel() {
         onConfirm={() => {
           if (clear === 1) setClear(2);
           else {
-            dispatch({ type: 'data/clear' });
-            navigate({ name: 'welcome' });
+            setClear(0);
+            if (clearLocalData()) navigate({ name: 'welcome' });
+            else
+              setMessage(
+                '无法确认资料已清空。请检查设备的存储权限，或从浏览器设置中清除本站数据。',
+              );
           }
         }}
       />

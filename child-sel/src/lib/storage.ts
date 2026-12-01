@@ -20,9 +20,7 @@ export type SaveResult = { ok: true } | { ok: false; reason: 'quota' | 'unavaila
 export function getBrowserStorage(): Storage | null {
   try {
     const storage = window.localStorage;
-    const probe = '__hearttalk_probe__';
-    storage.setItem(probe, '1');
-    storage.removeItem(probe);
+    storage.getItem(STORAGE_KEY);
     return storage;
   } catch {
     return null;
@@ -92,5 +90,20 @@ export function saveData(storage: Storage | null, data: AppData): SaveResult {
     return { ok: true };
   } catch (error) {
     return { ok: false, reason: isQuotaError(error) ? 'quota' : 'unavailable' };
+  }
+}
+
+export function eraseData(storage: Storage | null): boolean {
+  if (!storage) return false;
+  try {
+    const keys = Array.from({ length: storage.length }, (_, index) => storage.key(index));
+    for (const key of keys) {
+      if (key?.startsWith(CORRUPT_KEY_PREFIX)) storage.removeItem(key);
+    }
+    storage.removeItem(STORAGE_KEY);
+    return true;
+  } catch (error) {
+    console.error('Unable to erase local HeartTalk Town data.', error);
+    return false;
   }
 }

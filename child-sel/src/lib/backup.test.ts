@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TEST_NOW, makeProfile, seededStorage, storedData } from '../test/render';
 import { applyImport, exportBackup, parseBackup, previewImport } from './backup';
-import { LIMITS } from './schema';
+import { BODY_PART_IDS, CONTEXT_IDS, LIMITS } from './schema';
 
 describe('device backup', () => {
   const lock = { hash: 'YWJjZA==', salt: 'ZWZnaA==', failedAttempts: 2, lockedUntil: 1000 };
@@ -34,6 +34,42 @@ describe('device backup', () => {
       dropped: 0,
       data: { profiles: [{ checkins: privateProfile.checkins, notes: [] }] },
     });
+  });
+
+  it('round-trips a compact backup with six full check-in and tool histories', () => {
+    const at = TEST_NOW.toISOString();
+    const data = storedData(
+      seededStorage(
+        Array.from({ length: LIMITS.profiles }, (_, index) =>
+          makeProfile(
+            {
+              checkins: Array.from({ length: LIMITS.checkins }, (_, ordinal) => ({
+                id: `c-0f2a04eb-a292-409b-b4f3-${String(ordinal).padStart(12, '0')}`,
+                at,
+                emotionIds: ['disappointed'],
+                intensity: 5,
+                contexts: [...CONTEXT_IDS],
+                bodyParts: [...BODY_PART_IDS],
+              })),
+              toolUses: Array.from({ length: LIMITS.toolUses }, () => ({
+                toolId: 'five-finger',
+                at,
+                after: 'better' as const,
+              })),
+            },
+            `p-${index}`,
+          ),
+        ),
+      ),
+    );
+    const text = exportBackup(data, '1.0.0', TEST_NOW);
+    expect(Buffer.byteLength(text)).toBeLessThan(LIMITS.importBytes);
+    const parsed = parseBackup(text, Buffer.byteLength(text), TEST_NOW);
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok)
+      expect(
+        parsed.data.profiles.map(({ checkins, toolUses }) => [checkins.length, toolUses.length]),
+      ).toEqual(Array.from({ length: LIMITS.profiles }, () => [LIMITS.checkins, LIMITS.toolUses]));
   });
 
   it('retains the local notebook and PIN only for matching ids', () => {

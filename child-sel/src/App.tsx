@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { BrowserSeat } from './app/BrowserSeat';
 import { Layout, useThemeSync, NOTICE_TEXT } from './app/Layout';
 import { useRoute, type Route } from './app/router';
 import { SpeechProvider } from './app/speech';
@@ -86,11 +87,12 @@ function Shell() {
 }
 
 export default function App({ storage, now }: { storage?: Storage | null; now?: () => Date }) {
-  return (
+  const app = (
     <AppStoreProvider storage={storage} now={now}>
       <SpeechBridge>
         <Shell />
       </SpeechBridge>
     </AppStoreProvider>
   );
+  return storage === undefined ? <BrowserSeat>{app}</BrowserSeat> : app;
 }
