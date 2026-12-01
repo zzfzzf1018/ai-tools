@@ -5,8 +5,11 @@ import { SpeechProvider } from './app/speech';
 import { AppStoreProvider, useAppStore } from './app/store';
 import { Notice } from './components/Notice';
 import { AreaPage } from './features/area/AreaPage';
+import { CheckinPage } from './features/checkin/CheckinPage';
+import { HelpPage } from './features/help/HelpPage';
 import { HomePage } from './features/home/HomePage';
 import { MissionPlayer } from './features/mission/MissionPlayer';
+import { ToolsPage } from './features/tools/ToolsPage';
 import { WelcomePage } from './features/welcome/WelcomePage';
 
 function SpeechBridge({ children }: { children: ReactNode }) {
@@ -48,11 +51,11 @@ function RoutedPage({ route }: { route: Route }) {
     case 'mission':
       return <MissionPlayer missionId={route.missionId} />;
     case 'checkin':
-      return <Upcoming title="记一记心情" />;
+      return <CheckinPage />;
     case 'tools':
-      return <Upcoming title="冷静工具箱" />;
+      return <ToolsPage toolId={route.toolId} />;
     case 'help':
-      return <Upcoming title="求助站" />;
+      return <HelpPage />;
     case 'me':
       return <Upcoming title="我的小屋" />;
     case 'parent':

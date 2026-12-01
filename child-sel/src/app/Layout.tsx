@@ -1,9 +1,10 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Avatar } from '../components/Avatar';
 import { Notice } from '../components/Notice';
 import { MODE_LABELS } from '../features/welcome/WelcomePage';
 import type { Profile } from '../lib/schema';
-import { useRoute } from './router';
+import { CalmSheet } from './CalmSheet';
+import { useRoute, type Route } from './router';
 import { useSpeech } from './speech';
 import { useAppStore, type StoreNotice } from './store';
 
@@ -31,10 +32,28 @@ export function useThemeSync(profile: Profile | null) {
   }, [theme, fontScale, reducedMotion]);
 }
 
+function useNavigationCount(): number {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    const bump = () => setCount((value) => value + 1);
+    window.addEventListener('hashchange', bump);
+    return () => window.removeEventListener('hashchange', bump);
+  }, []);
+  return count;
+}
+
+export function isChildRoute(route: Route): boolean {
+  return route.name !== 'parent' && route.name !== 'what-parents-see';
+}
+
 export function Layout({ children }: { children: ReactNode }) {
   const { profile, notice, dismissNotice } = useAppStore();
   const route = useRoute();
   const { stop } = useSpeech();
+  const navigation = useNavigationCount();
+  // The sheet belongs to the page it was opened on; any navigation closes it.
+  const [calmAt, setCalmAt] = useState<number | null>(null);
+  const showCalm = Boolean(profile) && isChildRoute(route);
 
   useEffect(() => {
     stop();
@@ -70,6 +89,17 @@ export function Layout({ children }: { children: ReactNode }) {
       <main id="main" className="app-main">
         {children}
       </main>
+      {showCalm && (
+        <button
+          type="button"
+          className="calm-fab"
+          aria-haspopup="dialog"
+          onClick={() => setCalmAt(navigation)}
+        >
+          <span aria-hidden="true">😮‍💨</span> 需要冷静一下
+        </button>
+      )}
+      {showCalm && calmAt === navigation && <CalmSheet open onClose={() => setCalmAt(null)} />}
     </div>
   );
 }

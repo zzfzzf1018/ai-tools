@@ -8,6 +8,7 @@ import './styles/welcome.css';
 import './styles/home.css';
 import './styles/activities.css';
 import './styles/mission.css';
+import './styles/daily.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element');

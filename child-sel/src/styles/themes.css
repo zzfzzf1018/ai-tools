@@ -25,6 +25,8 @@
   --area-others: #8a5cc7;
   --area-relate: #f0a400;
   --area-decide: #2e64d6;
+  --calm: #1f7a4c;
+  --calm-ink: #ffffff;
   color-scheme: light;
 }
 
@@ -53,6 +55,8 @@
   --area-others: #7b5ea7;
   --area-relate: #e09b00;
   --area-decide: #1e88e5;
+  --calm: #1d6b42;
+  --calm-ink: #ffffff;
   color-scheme: light;
 }
 
@@ -81,5 +85,7 @@
   --area-others: #a98be0;
   --area-relate: #f6c343;
   --area-decide: #5aa9f0;
+  --calm: #4cc46b;
+  --calm-ink: #121826;
   color-scheme: dark;
 }

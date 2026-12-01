@@ -14,7 +14,13 @@ const GRID: readonly Quadrant[] = [
 
 export type MoodMapProps =
   | { mode: 'place'; emotionIds: string[]; seed: string; onDone(): void }
-  | { mode: 'pick'; band: Band; max: number; onChange(ids: string[]): void };
+  | {
+      mode: 'pick';
+      band: Band;
+      max: number;
+      initial?: readonly string[];
+      onChange(ids: string[]): void;
+    };
 
 function wordLabel(id: string): string {
   const emotion = emotionById(id);
@@ -86,9 +92,9 @@ function PlaceMode({ emotionIds, seed, onDone }: Extract<MoodMapProps, { mode: '
   );
 }
 
-function PickMode({ band, max, onChange }: Extract<MoodMapProps, { mode: 'pick' }>) {
+function PickMode({ band, max, initial, onChange }: Extract<MoodMapProps, { mode: 'pick' }>) {
   const [open, setOpen] = useState<Quadrant | null>(null);
-  const [picked, setPicked] = useState<string[]>([]);
+  const [picked, setPicked] = useState<string[]>(() => [...(initial ?? [])]);
   const [message, setMessage] = useState('');
   const words = emotionsFor(band);
 

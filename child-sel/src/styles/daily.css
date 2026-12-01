@@ -1,0 +1,289 @@
+.checkin,
+.tool-runner,
+.tool-suggestions,
+.tool-steps,
+.tool-after,
+.checkin-done,
+.calm-choices {
+  display: grid;
+  gap: 14px;
+}
+
+.checkin,
+.checkin-done {
+  justify-items: start;
+}
+
+.checkin h1,
+.checkin-question,
+.tool-runner p,
+.checkin-done p,
+.support-card p {
+  margin: 0;
+}
+
+.checkin-question,
+.checkin-done-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.checkin .field,
+.checkin .moodmap,
+.checkin .scale,
+.tool-suggestions,
+.checkin-done,
+.face-grid,
+.size-row {
+  width: 100%;
+}
+
+.face-grid,
+.size-row,
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+  gap: 10px;
+}
+
+.size-row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.face-button,
+.size-button {
+  display: grid;
+  place-content: center;
+  min-width: 0;
+  min-height: 76px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-chip);
+  background: var(--surface);
+}
+
+.face-button {
+  border-bottom-width: 4px;
+  border-bottom-color: var(--mood-color);
+}
+
+.face-high-unpleasant,
+.tile-high-unpleasant {
+  --mood-color: var(--area-self);
+}
+
+.face-high-pleasant,
+.tile-high-pleasant {
+  --mood-color: var(--area-relate);
+}
+
+.face-low-unpleasant,
+.tile-low-unpleasant {
+  --mood-color: var(--area-others);
+}
+
+.face-low-pleasant,
+.tile-low-pleasant {
+  --mood-color: var(--area-manage);
+}
+
+.face-emoji,
+.tool-card-emoji,
+.size-label {
+  font-size: 1.75rem;
+  line-height: 1.3;
+}
+
+.size-1 .size-label {
+  font-size: 1.25rem;
+}
+
+.size-5 .size-label {
+  font-size: 2.15rem;
+}
+
+.size-hint,
+.tool-card-kind,
+.emergency-note,
+.tool-step-count {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.support-card,
+.checkin-done,
+.help-section,
+.tool-runner {
+  padding: clamp(14px, 4vw, 24px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+}
+
+.support-card {
+  background: var(--note);
+  border-inline-start: 4px solid var(--highlight);
+}
+
+.support-card p {
+  margin-bottom: 10px;
+}
+
+.lit-window {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+  width: 64px;
+  height: 72px;
+  padding: 5px;
+  border: 3px solid var(--brand);
+  border-radius: 28px 28px 4px 4px;
+}
+
+.lit-window span {
+  background: var(--highlight);
+  border-radius: 3px;
+}
+
+.lit-window span:first-child {
+  border-top-left-radius: 16px;
+}
+
+.lit-window span:nth-child(2) {
+  border-top-right-radius: 16px;
+}
+
+.mood-tile {
+  width: 54px;
+  height: 54px;
+  border-radius: var(--radius-chip);
+  background: var(--mood-color);
+}
+
+.tool-grid,
+.opener-list,
+.emergency-list {
+  list-style: none;
+  padding: 0;
+}
+
+.tool-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 10px;
+  height: 100%;
+  padding: 14px;
+  color: var(--ink);
+  background: var(--surface);
+  text-decoration: none;
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--calm);
+  border-radius: var(--radius-chip);
+}
+
+.tool-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+
+.tool-card[data-kind='talk'] {
+  border-inline-start-color: var(--highlight);
+}
+
+.tool-card:hover .tool-card-name {
+  text-decoration: underline;
+}
+
+.tool-card-emoji {
+  grid-row: span 2;
+}
+
+.tool-card-name,
+.opener-situation,
+.emergency-number {
+  font-weight: 800;
+}
+
+.tool-name {
+  margin: 0;
+}
+
+.tool-step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  background: var(--surface-alt);
+  border-inline-start: 4px solid var(--calm);
+}
+
+.calm-fab {
+  position: fixed;
+  z-index: 20;
+  inset-inline-end: max(14px, env(safe-area-inset-right));
+  inset-block-end: max(14px, env(safe-area-inset-bottom));
+  padding: 8px 14px;
+  border: 2px solid var(--surface);
+  border-radius: var(--radius-control);
+  background: var(--calm);
+  color: var(--calm-ink);
+  font-weight: 800;
+}
+
+.calm-sheet .tool-runner {
+  padding: 12px 0;
+  border: 0;
+}
+
+.calm-more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.help-section {
+  margin-top: 16px;
+}
+
+.help-emergency {
+  border-inline-start: 4px solid var(--highlight);
+}
+
+.adults-grid,
+.opener-list,
+.emergency-list {
+  display: grid;
+  gap: 8px;
+}
+
+.adult-row,
+.opener,
+.emergency-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.adult-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.field .adult-check input {
+  width: 20px;
+  min-height: 20px;
+  accent-color: var(--calm);
+}
+
+.field .adult-name {
+  flex: 1 1 12rem;
+}
+
+.emergency-number {
+  min-width: 5ch;
+  font-variant-numeric: tabular-nums;
+}

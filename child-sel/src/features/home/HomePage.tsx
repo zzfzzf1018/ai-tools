@@ -53,6 +53,9 @@ function JuniorHome({ profile }: { profile: Profile }) {
           <a className="btn btn-primary btn-large" href="#/checkin">
             记一记心情
           </a>
+          <a className="btn btn-secondary btn-large" href="#/tools">
+            冷静工具箱
+          </a>
         </div>
         <p className="windows-line">
           {windows > 0 ? `小镇已经亮起 ${windows} 扇窗` : '记一次心情，小镇就会亮起一扇窗'}
@@ -109,6 +112,9 @@ function SeniorHome({ profile }: { profile: Profile }) {
           </a>
           <a className="btn btn-secondary" href="#/me/notebook">
             我的小本子
+          </a>
+          <a className="btn btn-secondary" href="#/tools">
+            冷静工具箱
           </a>
         </div>
       </section>
