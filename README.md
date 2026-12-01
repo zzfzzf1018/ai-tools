@@ -3,9 +3,9 @@
 一个扁平式（flat）单仓多包（monorepo）仓库，集中存放多个**彼此独立**的个人工具与学习类应用。每个子目录都是一套自包含的工程，拥有各自的依赖清单、构建脚本与说明文档，**没有**统一的根 `package.json`、没有 pnpm/yarn workspace 抽象层——仓库只是用 Git 把它们归到一起，便于统一版本管理与 GitHub Actions 自动发布。
 
 - **远端**：`https://github.com/zzfzzf1018/ai-tools`
-- **发布**：各包通过独立 tag（带前缀，如 `children-eng-study-v1.6.0`、`web-blocker-v1.4.8`）触发 `.github/workflows/` 下的专属流水线，自动构建并发布到 GitHub Releases；`word-memory` 额外发布到 GitHub Pages 站点。
+- **发布**：多数包通过独立 tag（带前缀，如 `children-eng-study-v1.6.0`、`web-blocker-v1.4.8`）触发专属发布流水线；`child-sel` 在 `main` 的版本增加时发布。`word-memory` 额外发布到 GitHub Pages 站点。
 - **许可证**：各包独立声明（多为 `MIT`；少数未授予开源许可，见各子目录说明）。
-- **当前状态**（2026-11-17）：`main` 与远端同步，工作树干净；11 个实际工具包 + 1 个空占位目录；已累计 61 个版本 tag、9 条工作流。
+- **项目规模**：12 个实际工具包 + 1 个空占位目录；11 条 CI / 发布工作流。
 
 ---
 
@@ -13,6 +13,7 @@
 
 ```
 ai-tools/
+├── child-sel/                          # 心语小镇 · 7–12 岁 SEL · Web/PWA + Windows 便携
 ├── children-eng-study/                  # 儿童英语学习 · Web + 桌面（Electron 45）
 ├── children-math-study/                 # 儿童数学学习 · Web + 桌面（Electron 45）
 ├── children-social-emotional-learning/  # 儿童社会情绪学习（SEL）· Web/PWA + 桌面（Electron）
@@ -25,7 +26,7 @@ ai-tools/
 ├── speech-to-text/                      # 桌面 + CLI · 本地语音转文字（faster-whisper）
 ├── web-blocker/                         # 浏览器扩展（MV3）· 区域屏蔽 + 知乎侧边栏隐藏
 ├── vocabulary-memorize/                # 空目录占位，暂未归类（未被 Git 跟踪）
-└── .github/workflows/                   # 9 条 CI / 发布流水线
+└── .github/workflows/                   # 各包的 CI / 发布流水线
 ```
 
 ---
@@ -36,6 +37,7 @@ ai-tools/
 
 | 目录 | 名称 | 类型 / 技术栈 | 语言 | 当前版本 | 入口形态 |
 |------|------|---------------|------|----------|----------|
+| [`child-sel`](child-sel/README.md) | 心语小镇 HeartTalk Town | 儿童社会情绪学习 SEL（7–12 岁）· React + TypeScript + Electron | 前端 (TS) | 1.0.0 源码 | Windows 便携 exe / Web PWA / 离线 HTML |
 | `children-eng-study` | 趣味英语乐园 Kids English Wonderland | 儿童英语（一至五年级）· 纯前端 + Electron 45 | 前端 | v1.6.0 | Windows 便携 exe / Web zip |
 | `children-math-study` | 数学奇妙岛 Math Wonder Island | 儿童数学思维（一至五年级）· 纯前端 + Electron 45 | 前端 | v1.2.0 | Windows 便携 exe / Web zip |
 | `children-social-emotional-learning` | 心晴岛 Sunny Isles | 儿童社会情绪学习 SEL（6–10 岁）· 纯前端 + PWA + Electron | 前端 | v1.3.1 | Windows 便携 exe / Web zip(PWA) |
@@ -53,14 +55,16 @@ ai-tools/
 
 ## 各包简介与文档入口
 
-### 儿童学习四件套（Electron 桌面 + Web）
+### 儿童学习应用（Electron 桌面 + Web）
+
+- **`child-sel`** — 心语小镇，探索与进阶两种年龄模式、40 个原创 SEL 关卡、14 种互动练习，加入情绪地图、朋友关系修复、数字生活、家庭任务卡和本地小本子。详见[心语小镇 README](child-sel/README.md)。
 
 - **`children-eng-study`** — 趣味英语乐园，沪教版风格。26 单元 / 229 词拆 82 关，章节递进冒险地图、全英文图文卡片、六道游戏题语音播报、句子小剧场、贴纸册 / Combo / 磨耳朵 / 剧情冒险 / 弱项专练、宠物进化、SM-2 间隔复习、跟读真实评分。v1.6.0 封板。详见 [children-eng-study/README.md](children-eng-study/README.md)。
 - **`children-math-study`** — 数学奇妙岛，上海教材体系。v1.2.0 新增错题同类题自动变形再练（`js/variants.js`，只换数字不换措辞）、星星商店 / 头像装扮、勋章扩展；v1.1.0 起有题目语音播报、单元递进与练习中心。本包**无独立 README**，结构为根 `index.html` + `css/` + `js/` + `content/` + `desktop/` + `docs/`，变更见 `CHANGELOG.md`。
 - **`children-social-emotional-learning`** — 心晴岛，参考 CASEL 五大能力框架，5 座岛 / 19 个互动关卡，面向 6–10 岁。逐句点读 + 高亮、角色化语音（团团/咕咕老师/小火苗）、双示范话术、「勇气小话筒」说一说、情绪急救角、家长面板（含 4 位 PIN）、成长周报、多档案；完全离线、不碰麦克风、无外部请求。详见 [children-social-emotional-learning/README.md](children-social-emotional-learning/README.md)。
 - **`children-typing-tutor`** — 打字小岛，结构最完整的前端工程：React 19 + Vite 7 + TypeScript，含 PWA 离线、20 节分步课程、专项复习，以及 ESLint/Prettier/Vitest/Playwright 测试与 `docs/` 规范。详见 [children-typing-tutor/README.md](children-typing-tutor/README.md)。
 
-> 四者桌面版均用 Electron 产出 Windows 便携 exe，学习数据保存在本地 `localStorage`，**不上传任何服务器**。
+> 这些应用的桌面版均用 Electron 产出 Windows 便携 exe，学习数据保存在本地 `localStorage`，**不上传任何服务器**。
 
 ### 背单词两条路线（两包互不相同）
 
@@ -86,7 +90,7 @@ ai-tools/
 ## 开发与发布约定
 
 1. **每个包自管依赖**：进入对应子目录安装/构建，仓库根不做统一安装。各包 README 已写明本地开发、打包与发版命令（本说明不重复罗列，以子目录文档为准）。
-2. **自动发布由 tag 驱动**：推送带前缀的 tag 才触发对应 `.github/workflows/<package>-release.yml`，自动校验版本/CHANGELOG 并产出 GitHub Release。已发布 tag 受 GitHub Ruleset 保护，不可删除或移动。`word-memory` 的 release 流水线还会把 Web 产物发布到 GitHub Pages。
+2. **自动发布**：大多数应用推送带前缀的 tag 后发布；`child-sel` 的 PR 仅验证，合并到 `main` 后由版本增加（或首次出现）触发发布。已发布 tag 不可删除或移动。`word-memory` 的 release 流水线还会把 Web 产物发布到 GitHub Pages。
 3. **版本号**：语义化版本（SemVer）。`children-typing-tutor`、`children-social-emotional-learning`、`web-blocker`、`web-markdown-ext`、`speech-to-text` 用 GitVersion 计算；`children-eng-study`、`children-math-study`、`my-wordbook-generation`、`word-memory` 手动维护 `CHANGELOG.md` + `package.json` 版本。
 4. **CI 例外**：`word-memory-ci.yml` 是按路径触发的独立 CI（仅当该工作流自身或发布工作流变更、PR、手动触发时运行），不与 tag 发布耦合。
 5. **`.gitattributes`**：统一规定 `children-eng-study/scripts/*.sh` 使用 LF 换行，确保 CI（Linux）与本地执行一致。

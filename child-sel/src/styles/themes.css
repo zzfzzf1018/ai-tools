@@ -1,0 +1,91 @@
+/* 三套主题：探索模式（邮局小镇）、进阶模式（线路图）浅色 / 深色 */
+:root,
+[data-theme='junior'] {
+  --font-size-base: 18px;
+  --bg: #eaf3ff;
+  --bg-deep: #d5e5fc;
+  --surface: #ffffff;
+  --surface-alt: #f4f8ff;
+  --ink: #22305e;
+  --ink-soft: #52608c;
+  --brand: #2e64d6;
+  --brand-ink: #ffffff;
+  --link: #2e64d6;
+  --accent: #e8473f;
+  --highlight: #ffc845;
+  --positive: #2f8f5b;
+  --line: #c6d6f0;
+  --note: #fff3d1;
+  --focus: #2e64d6;
+  --radius-panel: 22px;
+  --radius-control: 999px;
+  --radius-chip: 14px;
+  --area-self: #e8473f;
+  --area-manage: #2f9e64;
+  --area-others: #8a5cc7;
+  --area-relate: #f0a400;
+  --area-decide: #2e64d6;
+  --calm: #1f7a4c;
+  --calm-ink: #ffffff;
+  color-scheme: light;
+}
+
+[data-theme='senior-light'] {
+  --font-size-base: 16px;
+  --bg: #f3f6f4;
+  --bg-deep: #e4eae6;
+  --surface: #ffffff;
+  --surface-alt: #f7f9f8;
+  --ink: #1b2432;
+  --ink-soft: #4b5869;
+  --brand: #1b2432;
+  --brand-ink: #ffffff;
+  --link: #1565c0;
+  --accent: #e4572e;
+  --highlight: #f2a900;
+  --positive: #23853b;
+  --line: #d3dbd6;
+  --note: #fff5d6;
+  --focus: #1e88e5;
+  --radius-panel: 12px;
+  --radius-control: 8px;
+  --radius-chip: 8px;
+  --area-self: #e4572e;
+  --area-manage: #2ba84a;
+  --area-others: #7b5ea7;
+  --area-relate: #e09b00;
+  --area-decide: #1e88e5;
+  --calm: #1d6b42;
+  --calm-ink: #ffffff;
+  color-scheme: light;
+}
+
+[data-theme='senior-dark'] {
+  --font-size-base: 16px;
+  --bg: #121826;
+  --bg-deep: #0c111d;
+  --surface: #1b2335;
+  --surface-alt: #222c42;
+  --ink: #e6edf5;
+  --ink-soft: #a9b6c8;
+  --brand: #e6edf5;
+  --brand-ink: #121826;
+  --link: #7cc0ff;
+  --accent: #ff7a52;
+  --highlight: #f6c343;
+  --positive: #5fd07c;
+  --line: #2d3a55;
+  --note: #2b3145;
+  --focus: #7cc0ff;
+  --radius-panel: 12px;
+  --radius-control: 8px;
+  --radius-chip: 8px;
+  --area-self: #ff7a52;
+  --area-manage: #4cc46b;
+  --area-others: #a98be0;
+  --area-relate: #f6c343;
+  --area-decide: #5aa9f0;
+  --calm: #4cc46b;
+  --calm-ink: #121826;
+  color-scheme: dark;
+}

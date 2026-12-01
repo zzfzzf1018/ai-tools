@@ -1,0 +1,772 @@
+/* 练习引擎：选项、反馈、配对、分类、排序、刻度 */
+.activity {
+  display: grid;
+  gap: 16px;
+}
+
+.activity-prompt {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.activity-prompt p {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  max-width: 34em;
+}
+
+.activity-hint {
+  margin: -6px 0 0;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.activity-status {
+  min-height: 1.6em;
+  margin: 0;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.option-list {
+  display: grid;
+  gap: 10px;
+  max-width: 40em;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 18px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-chip);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  text-align: left;
+}
+
+.option[aria-pressed='true'] {
+  border-color: var(--brand);
+  box-shadow: inset 0 0 0 2px var(--brand);
+}
+
+[data-theme='senior-dark'] .option[aria-pressed='true'] {
+  border-color: var(--focus);
+  box-shadow: inset 0 0 0 2px var(--focus);
+}
+
+.option:disabled {
+  opacity: 0.6;
+}
+
+.option-card {
+  justify-content: center;
+  text-align: center;
+  min-height: 56px;
+}
+
+.activity-result {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.feedback {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  max-width: 40em;
+  padding: 14px 16px;
+  border-radius: var(--radius-chip);
+  border-left: 6px solid var(--brand);
+  background: var(--surface);
+}
+
+.feedback-helpful {
+  border-left-color: var(--positive);
+}
+
+.feedback-mixed {
+  border-left-color: var(--highlight);
+}
+
+.feedback-unhelpful {
+  border-left-color: var(--ink-soft);
+}
+
+.feedback-mark {
+  font-size: 1.4rem;
+  line-height: 1.2;
+}
+
+.feedback-body {
+  flex: 1;
+}
+
+.feedback-body p {
+  margin: 0;
+}
+
+.feedback-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.match-board {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 40em;
+}
+
+.match-column,
+.card-pool,
+.bucket-items,
+.order-sequence {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.match-column {
+  display: grid;
+  gap: 10px;
+}
+
+.match-cell {
+  display: grid;
+  gap: 4px;
+}
+
+.match-done {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--positive);
+}
+
+.card-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.card-pool .option {
+  width: auto;
+}
+
+.bucket-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+.bucket {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 10px;
+  border: 2px dashed var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--surface-alt);
+}
+
+.bucket-target {
+  display: grid;
+  gap: 2px;
+  padding: 12px;
+  border: 0;
+  border-radius: var(--radius-chip);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.bucket-label {
+  font-weight: 800;
+}
+
+.bucket-action {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.bucket-items {
+  display: grid;
+  gap: 6px;
+}
+
+.bucket-items li {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.order-sequence {
+  display: grid;
+  gap: 8px;
+  max-width: 40em;
+}
+
+.order-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-chip);
+  background: var(--surface);
+  font-weight: 600;
+}
+
+.order-number {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--brand);
+  color: var(--brand-ink);
+  font-weight: 800;
+}
+
+.scale {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 16px;
+  max-width: 32em;
+}
+
+.scale input[type='range'] {
+  width: 100%;
+  accent-color: var(--brand);
+  min-height: 44px;
+}
+
+.scale-value {
+  font-size: 1.6rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.scale-labels {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 480px) {
+  .match-board {
+    gap: 10px;
+  }
+}
+
+/* 身体信号地图 */
+.bodymap {
+  display: grid;
+  grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.body-stage {
+  position: relative;
+  width: 100%;
+  max-width: 240px;
+  aspect-ratio: 200 / 360;
+}
+
+.body-figure {
+  width: 100%;
+  height: 100%;
+  fill: var(--bg-deep);
+}
+
+.body-spot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-width: 44px;
+  min-height: 36px;
+  padding: 2px 10px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.body-spot:disabled {
+  opacity: 0.35;
+}
+
+.body-spot.is-marked {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+
+.body-spot[aria-pressed='true'] {
+  border-color: var(--brand);
+}
+
+.body-panel {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.body-question,
+.thought-question,
+.perspective-question {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* 情绪地图 */
+.moodmap {
+  display: grid;
+  gap: 14px;
+}
+
+.moodmap-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 40em;
+}
+
+.moodmap-axis {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.moodmap-cell {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-height: 96px;
+  padding: 8px;
+  border-radius: var(--radius-chip);
+  background: var(--surface);
+  border-top: 6px solid var(--line);
+}
+
+.q-high-unpleasant {
+  border-top-color: var(--area-self);
+}
+
+.q-high-pleasant {
+  border-top-color: var(--area-relate);
+}
+
+.q-low-unpleasant {
+  border-top-color: var(--area-others);
+}
+
+.q-low-pleasant {
+  border-top-color: var(--area-manage);
+}
+
+.moodmap-target {
+  border: 0;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.moodmap-target[aria-expanded='true'] {
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+
+.moodmap-words,
+.moodmap-choices {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.moodmap-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.9rem;
+}
+
+.moodmap-count {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.moodmap-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 8px;
+}
+
+.word-choice {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-chip);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+}
+
+.word-choice[aria-pressed='true'] {
+  border-color: var(--brand);
+  box-shadow: inset 0 0 0 2px var(--brand);
+}
+
+.word-name {
+  font-weight: 800;
+}
+
+.word-explain {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.moodmap-summary {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* 想法侦探 */
+.thought-bubble {
+  max-width: 34em;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 2px dashed var(--line);
+}
+
+.thought-bubble p {
+  margin: 0;
+  font-weight: 700;
+}
+
+.thought-label,
+.inner-voice-label {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.thought-step {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.trap-name {
+  font-weight: 800;
+  margin-right: 8px;
+}
+
+.trap-explain {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.thought-compare {
+  width: 100%;
+  max-width: 40em;
+  border-collapse: collapse;
+  background: var(--surface);
+  border-radius: var(--radius-chip);
+  overflow: hidden;
+}
+
+.thought-compare caption {
+  text-align: left;
+  font-weight: 700;
+  padding-bottom: 8px;
+}
+
+.thought-compare th,
+.thought-compare td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+/* 换位思考 */
+.perspective-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tab {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-chip);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.tab[aria-selected='true'] {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+
+.tab.is-seen:not([aria-selected='true'])::after {
+  content: ' ✓';
+}
+
+.perspective-panel {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius-panel);
+  background: var(--surface-alt);
+}
+
+.perspective-reveal {
+  margin: 0;
+  font-weight: 700;
+  color: var(--positive);
+}
+
+.inner-voice {
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: var(--surface);
+  border-left: 6px solid var(--area-others);
+}
+
+.inner-voice p {
+  margin: 0;
+  font-weight: 600;
+}
+
+.perspective-final {
+  display: grid;
+  gap: 16px;
+  padding-top: 8px;
+  border-top: 2px dashed var(--line);
+}
+
+@media (max-width: 600px) {
+  .bodymap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .body-stage {
+    margin: 0 auto;
+  }
+}
+
+/* 选语气 */
+.tone-step {
+  margin: 0;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.chip[data-tried='true']:not([aria-pressed='true'])::after {
+  content: ' ·试过';
+  font-weight: 500;
+  font-size: 0.8em;
+}
+
+/* 拼一句话 */
+.builder-slots {
+  display: grid;
+  gap: 12px;
+}
+
+.builder-slot {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: var(--radius-chip);
+  background: var(--surface-alt);
+}
+
+.builder-lead {
+  padding: 0;
+  font-weight: 800;
+}
+
+.builder-free {
+  margin: 0;
+}
+
+.builder-sentence {
+  max-width: 40em;
+  padding: 14px 18px;
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  border: 2px solid var(--brand);
+}
+
+.builder-sentence-label {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.builder-sentence p {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+/* 分支故事 */
+.story-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.story-title {
+  margin: 0;
+}
+
+.story-count {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.story-node {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 40em;
+  padding: 16px 18px;
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+
+.story-node p {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.story-ending {
+  display: grid;
+  gap: 8px;
+}
+
+.story-ending-title {
+  margin: 0;
+  font-weight: 800;
+  font-size: 1.15rem;
+}
+
+/* 呼吸节拍器 */
+.breath {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 12px 0;
+}
+
+.breath-circle {
+  display: grid;
+  place-items: center;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: var(--bg-deep);
+  transform: scale(0.7);
+  transition-property: transform;
+  transition-timing-function: ease-in-out;
+  font-size: 3rem;
+}
+
+.breath-circle[data-phase='inhale'],
+.breath-circle[data-phase='hold'] {
+  transform: scale(1);
+}
+
+.breath-circle[data-phase='exhale'],
+.breath-circle[data-phase='idle'] {
+  transform: scale(0.7);
+}
+
+.breath-status {
+  text-align: center;
+}
+
+.breath-cue {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.breath-meta {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.breath-count {
+  font-size: 1.4rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+/* 点灯笼 */
+.lantern-game {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+
+.lantern-sky {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  width: min(320px, 100%);
+  height: 220px;
+  padding-bottom: 12px;
+  border-radius: var(--radius-panel);
+  background: linear-gradient(#1c2a55, #3d4f8a);
+  overflow: hidden;
+}
+
+.lantern {
+  font-size: 3rem;
+  line-height: 1;
+}
+
+.lantern-status,
+.lantern-count {
+  margin: 0;
+  text-align: center;
+}
+
+.lantern-count {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.lantern-button {
+  touch-action: none;
+  user-select: none;
+}

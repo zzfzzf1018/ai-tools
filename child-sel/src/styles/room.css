@@ -1,0 +1,107 @@
+.room-nav,
+.room-month {
+  margin-bottom: 18px;
+}
+
+.room-month {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.room-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 18px;
+  text-align: center;
+}
+
+.room-calendar > span {
+  align-content: center;
+  min-height: 44px;
+}
+
+.room-day {
+  min-width: 0;
+  border: 0;
+  border-bottom: 4px solid var(--room-quadrant, var(--line));
+  border-radius: var(--radius-chip);
+  background: var(--surface);
+}
+
+.room-day[aria-pressed='true'] {
+  outline: 2px solid var(--brand);
+}
+
+.room-day.q-high-unpleasant {
+  --room-quadrant: var(--area-self);
+}
+
+.room-day.q-high-pleasant {
+  --room-quadrant: var(--area-relate);
+}
+
+.room-day.q-low-unpleasant {
+  --room-quadrant: var(--area-others);
+}
+
+.room-day.q-low-pleasant {
+  --room-quadrant: var(--area-manage);
+}
+
+.room-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 12px;
+  padding: 0;
+}
+
+.room-list .skill-card {
+  width: 100%;
+}
+
+.room-settings,
+.notebook,
+.room-rate {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+.room-settings form,
+.notebook form,
+.notebook .room-list {
+  width: 100%;
+}
+
+.notebook-entry p {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.intensity-chart {
+  display: block;
+  width: min(100%, 620px);
+  margin: 12px 0;
+  overflow: visible;
+}
+
+.intensity-chart line {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.intensity-chart .chart-line {
+  stroke: var(--brand);
+  stroke-width: 2;
+}
+
+.intensity-chart text {
+  fill: var(--ink-soft);
+  font-size: 10px;
+}
+
+.intensity-chart circle {
+  fill: var(--brand);
+}

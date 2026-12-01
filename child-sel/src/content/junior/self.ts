@@ -1,0 +1,226 @@
+import type { Mission } from '../types';
+
+export const missions: Mission[] = [
+  {
+    id: 'J-self-1',
+    band: 'junior',
+    area: 'self',
+    order: 1,
+    title: '情绪展厅',
+    goal: '认出常见心情的样子。',
+    extension: false,
+    intro: [
+      { speaker: 'guide', text: '欢迎来到心情博物馆！' },
+      { speaker: 'guide', text: '每个展柜里，都住着一种心情。' },
+    ],
+    teach: {
+      idea: '脸、身体和声音，都会说出心情。',
+      points: ['眉毛和嘴巴会变样', '身体会变紧或变松', '声音会变大或变小'],
+    },
+    practices: [
+      {
+        type: 'match',
+        id: 'J-self-1-1',
+        prompt: '每件事会带来什么心情？连一连。',
+        pairs: [
+          { id: 'p1', left: '🎁 收到想要的礼物', right: '😄 开心' },
+          { id: 'p2', left: '🚚 好朋友要搬走了', right: '😢 难过' },
+          { id: 'p3', left: '🖍️ 画被人乱涂了', right: '😠 生气' },
+          { id: 'p4', left: '🌑 房间突然停电', right: '😨 害怕' },
+        ],
+      },
+      {
+        type: 'choice',
+        id: 'J-self-1-2',
+        prompt: '朵朵眉头皱着，拳头握紧，脸红红的。她可能是什么心情？',
+        options: [
+          {
+            id: 'a',
+            text: '😠 生气',
+            kind: 'helpful',
+            feedback: '皱眉、握拳、脸红，常是生气的信号。',
+          },
+          { id: 'b', text: '😄 开心', kind: 'mixed', feedback: '开心时脸会放松，嘴角往上翘。' },
+          { id: 'c', text: '😌 平静', kind: 'mixed', feedback: '平静时身体是松的，拳头不会握紧。' },
+        ],
+      },
+    ],
+    apply: { challenge: '今天照照镜子，做三种表情给家人猜。' },
+    reward: { id: 'card-J-self-1', title: '心情展厅', text: '我能从脸上认出心情。', emoji: '🏛️' },
+    parentTip: '和孩子玩“做表情猜心情”，说说是从哪里看出来的。',
+  },
+  {
+    id: 'J-self-2',
+    band: 'junior',
+    area: 'self',
+    order: 2,
+    title: '身体会说话',
+    goal: '发现身体里的心情信号。',
+    extension: true,
+    intro: [
+      { speaker: 'guide', text: '心情来了，身体会先知道。' },
+      { speaker: 'guide', text: '一起听听身体在说什么。' },
+    ],
+    teach: {
+      idea: '紧张时心会跳快，生气时脸会发烫。',
+      points: ['先停下来感觉身体', '说出哪里有感觉'],
+    },
+    practices: [
+      {
+        type: 'bodymap',
+        id: 'J-self-2-1',
+        prompt: '上台讲故事前，你的身体哪里有感觉？',
+        parts: [
+          { id: 'chest', sensations: ['心跳很快', '闷闷的'] },
+          { id: 'hands', sensations: ['手心出汗', '手有点抖'] },
+          { id: 'belly', sensations: ['肚子紧紧的', '有点想上厕所'] },
+          { id: 'legs', sensations: ['腿软软的', '想跺脚'] },
+          { id: 'face', sensations: ['脸发烫', '想哭'] },
+        ],
+        emotionChoices: ['nervous', 'scared', 'excited'],
+        explain: '紧张和兴奋，身体的信号有点像。',
+      },
+      {
+        type: 'sort',
+        id: 'J-self-2-2',
+        prompt: '这些身体信号，常常跟哪种心情在一起？',
+        buckets: [
+          { id: 'angry', label: '😠 生气' },
+          { id: 'sad', label: '😢 难过' },
+        ],
+        items: [
+          { id: 'i1', text: '脸发烫', accept: ['angry'], hint: '脸发烫，常常是火气上来了。' },
+          { id: 'i2', text: '想大声喊', accept: ['angry'], hint: '想大喊，多半是心里冒火了。' },
+          { id: 'i3', text: '鼻子发酸', accept: ['sad'], hint: '鼻子发酸，常常是快要哭了。' },
+          {
+            id: 'i4',
+            text: '不想说话',
+            accept: ['sad', 'angry'],
+            hint: '难过和生气时，都可能不想说话。',
+          },
+          { id: 'i5', text: '拳头握紧', accept: ['angry'], hint: '握紧拳头，是身体在准备反击。' },
+          { id: 'i6', text: '没有力气', accept: ['sad'], hint: '难过时，身体常常软软的。' },
+        ],
+      },
+    ],
+    apply: { challenge: '下次心情变大时，先摸摸胸口，感觉一下。' },
+    reward: { id: 'card-J-self-2', title: '身体信号', text: '我能听懂身体的信号。', emoji: '🫀' },
+    parentTip: '孩子情绪上来时，先问“身体哪里有感觉”，再问发生了什么。',
+  },
+  {
+    id: 'J-self-3',
+    band: 'junior',
+    area: 'self',
+    order: 3,
+    title: '心情的音量',
+    goal: '知道心情有大有小。',
+    extension: false,
+    intro: [{ speaker: 'guide', text: '心情就像音乐，有大声也有小声。' }],
+    teach: {
+      idea: '同一种心情，也有大小。',
+      points: ['小的可以先放着', '大的要先照顾好'],
+    },
+    practices: [
+      {
+        type: 'scale',
+        id: 'J-self-3-1',
+        prompt: '排了好久的秋千，刚轮到你就上课了。你的失望有多大？',
+        min: 1,
+        max: 5,
+        labels: ['一点点', '有一些', '很大很大'],
+        explain: '每个人的心情音量都不一样，都可以。',
+      },
+      {
+        type: 'choice',
+        id: 'J-self-3-2',
+        prompt: '生气的音量很大时，先做哪件事更好？',
+        options: [
+          {
+            id: 'a',
+            text: '先停下来，深呼吸',
+            kind: 'helpful',
+            feedback: '音量小一点，才好想办法。',
+          },
+          {
+            id: 'b',
+            text: '马上推开别人',
+            kind: 'unhelpful',
+            feedback: '别人可能会受伤，事情会更糟。',
+          },
+          {
+            id: 'c',
+            text: '告诉大人我很生气',
+            kind: 'helpful',
+            feedback: '说出来，大人可以帮你一起想。',
+          },
+        ],
+      },
+    ],
+    apply: { challenge: '今天给自己的心情打个分，从 1 到 5。' },
+    reward: { id: 'card-J-self-3', title: '心情音量', text: '我会看心情的大小。', emoji: '🎚️' },
+    parentTip: '可以和孩子约定：用 1 到 5 来说心情有多大。',
+  },
+  {
+    id: 'J-self-4',
+    band: 'junior',
+    area: 'self',
+    order: 4,
+    title: '心情调色盘',
+    goal: '知道几种心情可以同时出现。',
+    extension: false,
+    intro: [
+      { speaker: 'guide', text: '调色盘上，颜色可以混在一起。' },
+      { speaker: 'guide', text: '心情也是这样哦。' },
+    ],
+    teach: {
+      idea: '一件事可以带来好几种心情。',
+      points: ['开心里也会有一点舍不得', '都说出来，就不乱了'],
+    },
+    practices: [
+      {
+        type: 'choice',
+        id: 'J-self-4-1',
+        multi: true,
+        prompt: '运动会上你得了第二名。你心里可能有哪些心情？',
+        options: [
+          { id: 'a', text: '😄 开心', kind: 'helpful', feedback: '拿到名次，当然开心。' },
+          {
+            id: 'b',
+            text: '😞 有点失望',
+            kind: 'helpful',
+            feedback: '离第一名差一点，失望也很正常。',
+          },
+          { id: 'c', text: '🏅 自豪', kind: 'helpful', feedback: '努力跑完全程，值得自豪。' },
+        ],
+      },
+      {
+        type: 'choice',
+        id: 'J-self-4-2',
+        prompt: '好朋友转学了，你又难过又生气。怎么说出来更清楚？',
+        options: [
+          {
+            id: 'a',
+            text: '我又难过又生气',
+            kind: 'helpful',
+            feedback: '两种心情都说出来，别人更懂你。',
+          },
+          {
+            id: 'b',
+            text: '没什么，我很好',
+            kind: 'mixed',
+            feedback: '藏起来的心情，还会悄悄冒出来。',
+          },
+          {
+            id: 'c',
+            text: '我再也不交朋友了',
+            kind: 'unhelpful',
+            feedback: '这是气话，其实你还想要朋友。',
+          },
+        ],
+      },
+    ],
+    apply: { challenge: '睡前想一想：今天有没有混色心情的时候？' },
+    reward: { id: 'card-J-self-4', title: '混色心情', text: '我能说出好几种心情。', emoji: '🎨' },
+    parentTip: '别急着替孩子定一种心情，可以问“还有别的感觉吗”。',
+  },
+];

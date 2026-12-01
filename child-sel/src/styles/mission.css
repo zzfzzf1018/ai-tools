@@ -1,0 +1,394 @@
+/* 今天推荐、区域页、关卡播放器、明信片与技能卡 */
+.today-pick {
+  margin-top: 28px;
+}
+
+.today-pick-label {
+  font-size: 1rem;
+  color: var(--ink-soft);
+  margin-bottom: 8px;
+}
+
+.today-pick-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: center;
+  max-width: 34em;
+  padding: 14px 18px;
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  border: 2px solid var(--brand);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.today-pick-emoji {
+  grid-row: span 2;
+  font-size: 2rem;
+}
+
+.today-pick-title {
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.today-pick-reason {
+  color: var(--ink-soft);
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.area-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 12px 0 20px;
+}
+
+.area-emoji {
+  font-size: 3rem;
+  line-height: 1;
+}
+
+.area-header h1 {
+  margin: 0;
+}
+
+.area-skill {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.mission-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+  max-width: 44em;
+}
+
+.mission-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 16px 18px;
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  border: 2px solid var(--line);
+}
+
+.mission-order {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--bg-deep);
+  font-weight: 800;
+}
+
+.mission-card-body {
+  display: grid;
+  gap: 2px;
+}
+
+.mission-card-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.mission-card-goal {
+  color: var(--ink-soft);
+}
+
+.mission-badge {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.mission-done {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--positive);
+}
+
+[data-theme='junior'] .mission-card.is-done .mission-done {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 3px double var(--positive);
+  border-radius: 50%;
+  transform: rotate(-12deg);
+  text-align: center;
+}
+
+.mission-card.is-done .mission-order {
+  background: var(--positive);
+  color: #fff;
+}
+
+@media (max-width: 520px) {
+  .mission-card {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .mission-badge,
+  .mission-done {
+    grid-column: 2;
+  }
+}
+
+/* 关卡播放器 */
+.mission {
+  display: grid;
+  gap: 20px;
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.mission-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 16px;
+  align-items: start;
+}
+
+.mission-place {
+  margin: 0;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.mission-title {
+  margin: 0;
+}
+
+.mission-progress {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.mission-steps {
+  grid-column: 1 / -1;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mission-steps li {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.mission-steps li.is-past {
+  color: var(--positive);
+}
+
+.mission-steps li[aria-current='step'] {
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+
+.mission-body {
+  min-height: 240px;
+  padding: 24px;
+  border-radius: var(--radius-panel);
+  background: var(--surface-alt);
+}
+
+[data-theme='junior'] .mission-body {
+  background: var(--surface);
+}
+
+.mission-scene,
+.mission-teach,
+.mission-apply {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  max-width: 36em;
+}
+
+.scene-line {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.scene-guide {
+  padding: 10px 16px;
+  border-radius: 18px;
+  background: var(--bg);
+}
+
+.scene-speaker {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.teach-idea {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.teach-points {
+  margin: 0;
+  padding-left: 1.2em;
+  display: grid;
+  gap: 6px;
+}
+
+.apply-challenge {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.apply-status {
+  margin: 0;
+  font-weight: 700;
+  color: var(--positive);
+}
+
+.mission-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.mission-reward {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+}
+
+.postcard {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  width: min(420px, 100%);
+  padding: 24px 28px;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 6px;
+}
+
+.postcard::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 8px;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--accent) 0 14px,
+    var(--surface) 14px 22px,
+    var(--brand) 22px 36px,
+    var(--surface) 36px 44px
+  );
+}
+
+.postcard::after {
+  content: '心语小镇';
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border: 3px double var(--positive);
+  border-radius: 50%;
+  color: var(--positive);
+  font-size: 0.8rem;
+  font-weight: 800;
+  transform: rotate(-14deg);
+  animation: postmark 0.5s ease-out both;
+}
+
+@keyframes postmark {
+  from {
+    opacity: 0;
+    transform: rotate(-14deg) scale(1.6);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-14deg) scale(1);
+  }
+}
+
+.skill-card {
+  display: grid;
+  gap: 4px;
+  width: min(420px, 100%);
+  padding: 20px 22px;
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  border-top: 8px solid var(--area-decide);
+}
+
+.reward-emoji {
+  font-size: 2.6rem;
+  line-height: 1.1;
+}
+
+.reward-kind {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.reward-title {
+  margin: 0;
+}
+
+.reward-text,
+.reward-when {
+  margin: 0;
+}
+
+.reward-when {
+  color: var(--ink-soft);
+}
+
+.rating {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.rating legend {
+  font-weight: 700;
+  margin-bottom: 8px;
+  padding: 0;
+}
+
+@media (max-width: 520px) {
+  .mission-body {
+    padding: 16px;
+  }
+}

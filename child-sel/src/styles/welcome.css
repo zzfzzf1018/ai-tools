@@ -1,0 +1,73 @@
+/* 欢迎页：建档 / 选择档案 */
+.welcome {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 0 48px;
+}
+
+.welcome-header {
+  padding: 24px 0 8px;
+}
+
+.welcome-title {
+  display: inline-block;
+  font-size: 2.6rem;
+  letter-spacing: 0.08em;
+  padding-bottom: 10px;
+  border-bottom: 8px solid transparent;
+  border-image: repeating-linear-gradient(
+      135deg,
+      var(--accent) 0 14px,
+      var(--bg) 14px 22px,
+      var(--brand) 22px 36px,
+      var(--bg) 36px 44px
+    )
+    8;
+}
+
+.welcome-lead {
+  font-size: 1.1rem;
+  color: var(--ink-soft);
+}
+
+.welcome-section {
+  margin-top: 28px;
+  padding: 24px;
+  background: var(--surface);
+  border-radius: var(--radius-panel);
+}
+
+.profile-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.profile-pick {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 10px 16px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-chip);
+  background: var(--surface-alt);
+  text-align: left;
+}
+
+.profile-pick-name {
+  font-weight: 800;
+  font-size: 1.1rem;
+}
+
+.profile-pick-mode {
+  margin-left: auto;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.welcome-footer {
+  margin-top: 28px;
+}

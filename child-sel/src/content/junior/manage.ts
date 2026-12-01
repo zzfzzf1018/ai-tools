@@ -1,0 +1,235 @@
+import type { Mission } from '../types';
+
+export const missions: Mission[] = [
+  {
+    id: 'J-manage-1',
+    band: 'junior',
+    area: 'manage',
+    order: 1,
+    title: '五指呼吸',
+    goal: '学会用五指呼吸让自己平静。',
+    extension: false,
+    intro: [
+      { speaker: 'guide', text: '冷静公园里有一个秘密工具。' },
+      { speaker: 'guide', text: '它就在你的手上！' },
+    ],
+    teach: {
+      idea: '慢慢呼吸，身体就会慢下来。',
+      points: ['手指往上爬，吸气', '手指往下滑，呼气'],
+    },
+    practices: [
+      {
+        type: 'breathe',
+        id: 'J-manage-1-1',
+        intro: '张开一只手，跟着手指呼吸五次。',
+        pattern: {
+          visual: 'finger',
+          inhale: 4,
+          hold: 0,
+          exhale: 4,
+          rounds: 5,
+          cues: { inhale: '手指往上爬，吸气', exhale: '手指往下滑，呼气' },
+        },
+      },
+      {
+        type: 'choice',
+        id: 'J-manage-1-2',
+        prompt: '什么时候可以用五指呼吸？',
+        options: [
+          {
+            id: 'a',
+            text: '考试前很紧张时',
+            kind: 'helpful',
+            feedback: '紧张时用它，心跳会慢下来。',
+          },
+          {
+            id: 'b',
+            text: '和别人吵起来时',
+            kind: 'helpful',
+            feedback: '先呼吸再说话，就不容易吵凶。',
+          },
+          {
+            id: 'c',
+            text: '只有睡觉的时候',
+            kind: 'mixed',
+            feedback: '睡前可以用，别的时候也能用。',
+          },
+        ],
+      },
+    ],
+    apply: { challenge: '今天找一个时间，做一次五指呼吸。' },
+    reward: { id: 'card-J-manage-1', title: '五指呼吸', text: '我的手是冷静工具。', emoji: '🖐️' },
+    parentTip: '和孩子一起做五指呼吸，大人先示范，孩子更愿意学。',
+  },
+  {
+    id: 'J-manage-2',
+    band: 'junior',
+    area: 'manage',
+    order: 2,
+    title: '红绿灯停一停',
+    goal: '心情很大时，先停再想后做。',
+    extension: false,
+    intro: [{ speaker: 'guide', text: '冷静公园的路口，有一盏神奇的红绿灯。' }],
+    teach: {
+      idea: '红灯停，黄灯想，绿灯再行动。',
+      points: ['红灯：先停下来', '黄灯：想想办法', '绿灯：选一个去做'],
+    },
+    practices: [
+      {
+        type: 'order',
+        id: 'J-manage-2-1',
+        prompt: '心情很大时，按红绿灯的顺序排一排。',
+        steps: [
+          { id: 's1', text: '🔴 停下来，深呼吸' },
+          { id: 's2', text: '🟡 想想有哪些办法' },
+          { id: 's3', text: '🟢 选一个办法去做' },
+        ],
+        hint: '先停下来，才有空想办法。',
+      },
+      {
+        type: 'choice',
+        id: 'J-manage-2-2',
+        prompt: '豆豆玩游戏输了三次，气得想摔平板。红灯时他该做什么？',
+        options: [
+          {
+            id: 'a',
+            text: '先放下平板，深呼吸',
+            kind: 'helpful',
+            feedback: '先停下来，就不会摔坏东西。',
+          },
+          { id: 'b', text: '马上再玩一局', kind: 'mixed', feedback: '还在气头上，可能又会输。' },
+          {
+            id: 'c',
+            text: '把平板扔到地上',
+            kind: 'unhelpful',
+            feedback: '平板坏了，心里会更难过。',
+          },
+        ],
+      },
+    ],
+    apply: { challenge: '今天心情变大时，在心里说“红灯，停！”' },
+    reward: { id: 'card-J-manage-2', title: '红绿灯', text: '我会先停一停。', emoji: '🚦' },
+    parentTip: '在家里贴一张红绿灯图，孩子激动时一起指着说“红灯”。',
+  },
+  {
+    id: 'J-manage-3',
+    band: 'junior',
+    area: 'manage',
+    order: 3,
+    title: '柠檬挤挤',
+    goal: '学会先用力再放松，让身体松下来。',
+    extension: false,
+    intro: [{ speaker: 'guide', text: '身体紧紧的时候，可以去挤柠檬！' }],
+    teach: {
+      idea: '先用力，再放松，身体会变轻松。',
+      points: ['握紧数到五', '松开甩一甩'],
+    },
+    practices: [
+      {
+        type: 'breathe',
+        id: 'J-manage-3-1',
+        intro: '假装双手各握一个柠檬，跟着节奏挤一挤。',
+        pattern: {
+          visual: 'lemon',
+          inhale: 4,
+          hold: 2,
+          exhale: 4,
+          rounds: 3,
+          cues: { inhale: '用力挤柠檬', hold: '再挤一下下', exhale: '松开，甩甩手' },
+        },
+      },
+      {
+        type: 'calmplay',
+        id: 'J-manage-3-2',
+        intro: '再来放灯笼：按住吸气，松开呼气。',
+        rounds: 5,
+      },
+    ],
+    apply: { challenge: '睡前躺在床上，挤三次柠檬。' },
+    reward: { id: 'card-J-manage-3', title: '柠檬挤挤', text: '我会让身体松下来。', emoji: '🍋' },
+    parentTip: '孩子紧张时，可以握握他的手，一起用力再一起放松。',
+  },
+  {
+    id: 'J-manage-4',
+    band: 'junior',
+    area: 'manage',
+    order: 4,
+    title: '“还没学会”的魔法',
+    goal: '遇到难事，换一句给自己打气的话。',
+    extension: false,
+    intro: [
+      { speaker: 'guide', text: '有一句魔法话，能让难事变小一点。' },
+      { speaker: 'guide', text: '它就是“我还没学会”。' },
+    ],
+    teach: {
+      idea: '说“还没学会”，就是在说“我会进步”。',
+      points: ['难，是因为在学新东西', '多试几次会更好'],
+    },
+    practices: [
+      {
+        type: 'sort',
+        id: 'J-manage-4-1',
+        prompt: '这些话，哪些是给自己打气的？',
+        buckets: [
+          { id: 'cheer', label: '💪 打气的话' },
+          { id: 'drop', label: '😣 泄气的话' },
+        ],
+        items: [
+          {
+            id: 'i1',
+            text: '我还没学会，再试试',
+            accept: ['cheer'],
+            hint: '这句话让你愿意再试一次。',
+          },
+          {
+            id: 'i2',
+            text: '我永远也学不会',
+            accept: ['drop'],
+            hint: '“永远”太绝对了，你在进步。',
+          },
+          {
+            id: 'i3',
+            text: '我可以请别人帮忙',
+            accept: ['cheer'],
+            hint: '找人帮忙，是聪明的办法。',
+          },
+          { id: 'i4', text: '反正我就是不行', accept: ['drop'], hint: '这句话会让你更想放弃。' },
+          {
+            id: 'i5',
+            text: '慢慢来，一步一步',
+            accept: ['cheer'],
+            hint: '一步一步来，难事就变小了。',
+          },
+        ],
+      },
+      {
+        type: 'choice',
+        id: 'J-manage-4-2',
+        prompt: '欣欣学跳绳，一直跳不过十个。她可以对自己说什么？',
+        options: [
+          {
+            id: 'a',
+            text: '我还没学会，明天再练',
+            kind: 'helpful',
+            feedback: '给自己一点时间，会越跳越多。',
+          },
+          {
+            id: 'b',
+            text: '我太差了，不跳了',
+            kind: 'unhelpful',
+            feedback: '放弃了，就没机会进步了。',
+          },
+          {
+            id: 'c',
+            text: '先休息一下再跳',
+            kind: 'helpful',
+            feedback: '累了先歇歇，也是好办法。',
+          },
+        ],
+      },
+    ],
+    apply: { challenge: '今天做难的事时，说一次“我还没学会”。' },
+    reward: { id: 'card-J-manage-4', title: '还没学会', text: '我在一点点进步。', emoji: '🌱' },
+    parentTip: '多夸孩子的努力和方法，少说“你真聪明”。',
+  },
+];
