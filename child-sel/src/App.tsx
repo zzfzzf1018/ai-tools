@@ -9,6 +9,7 @@ import { CheckinPage } from './features/checkin/CheckinPage';
 import { HelpPage } from './features/help/HelpPage';
 import { HomePage } from './features/home/HomePage';
 import { MissionPlayer } from './features/mission/MissionPlayer';
+import { MePage, WhatParentsSee } from './features/me/MePage';
 import { ToolsPage } from './features/tools/ToolsPage';
 import { WelcomePage } from './features/welcome/WelcomePage';
 
@@ -57,11 +58,11 @@ function RoutedPage({ route }: { route: Route }) {
     case 'help':
       return <HelpPage />;
     case 'me':
-      return <Upcoming title="我的小屋" />;
+      return <MePage tab={route.tab} />;
     case 'parent':
       return <Upcoming title="家长区" />;
     case 'what-parents-see':
-      return <Upcoming title="家长能看到什么" />;
+      return <WhatParentsSee />;
     case 'not-found':
       return <NotFound />;
   }
