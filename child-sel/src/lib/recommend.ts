@@ -1,7 +1,7 @@
 import { AREAS } from '../content/areas';
 import type { Mission } from '../content/types';
 import type { Profile } from './schema';
-import { isWithinDays } from './time';
+import { isWithinDays, latestCompletionTime } from './time';
 
 export interface Recommendation {
   missionId: string;
@@ -12,9 +12,8 @@ function timesCompleted(profile: Profile, mission: Mission): number {
   return profile.progress[mission.id]?.timesCompleted ?? 0;
 }
 
-function completedTime(profile: Profile, mission: Mission): number {
-  const at = profile.progress[mission.id]?.completedAt;
-  return at ? Date.parse(at) : 0;
+function completedTime(profile: Profile, mission: Mission, now: Date): number {
+  return latestCompletionTime(profile.progress[mission.id], now.getTime()) ?? 0;
 }
 
 export function recommendMission(
@@ -32,7 +31,7 @@ export function recommendMission(
     const [first] = [...band].sort(
       (a, b) =>
         timesCompleted(profile, a) - timesCompleted(profile, b) ||
-        completedTime(profile, a) - completedTime(profile, b) ||
+        completedTime(profile, a, now) - completedTime(profile, b, now) ||
         areaIndex(a) - areaIndex(b) ||
         a.order - b.order,
     );

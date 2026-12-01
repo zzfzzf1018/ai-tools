@@ -26,13 +26,13 @@ export function Settings({ profile }: { profile: Profile }) {
             setMessage('先填一个昵称吧。');
             return;
           }
-          dispatch({
+          const saved = dispatch({
             type: 'profile/update',
             profileId: profile.id,
             patch: { nickname: name, avatar },
           });
           setNickname(name);
-          setMessage('已保存昵称和头像。');
+          setMessage(saved ? '已保存昵称和头像。' : '昵称和头像暂时只在当前窗口，关闭后会丢失。');
         }}
       >
         <label className="field">

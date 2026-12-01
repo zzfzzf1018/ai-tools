@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useSpeech } from '../../app/speech';
+import { SpeakOptions } from '../../components/SpeakButton';
 import type { ToneActivity as Tone, ToneId } from '../../content/types';
 import { ActivityPrompt, FeedbackCard } from '../common';
 import type { ActivityProps } from '../types';
@@ -26,6 +27,7 @@ export function ToneActivity({ activity, onDone }: ActivityProps<Tone>) {
     <>
       <ActivityPrompt text={activity.scene} />
       <p className="tone-step">第一步：你想说什么？</p>
+      <SpeakOptions label="听说话选项" options={activity.lines.map(({ text }) => text)} />
       <div className="option-list">
         {activity.lines.map((entry) => (
           <button
@@ -45,6 +47,10 @@ export function ToneActivity({ activity, onDone }: ActivityProps<Tone>) {
       {line && (
         <>
           <p className="tone-step">第二步：用什么语气说？</p>
+          <SpeakOptions
+            label="听语气选项"
+            options={activity.tones.map((tone) => TONE_LABELS[tone])}
+          />
           <div className="choice-row">
             {activity.tones.map((tone) => (
               <button

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { SpeakOptions } from '../../components/SpeakButton';
 import type { SortActivity as Sort } from '../../content/types';
 import { shuffle } from '../../lib/shuffle';
 import { ActivityPrompt, StatusLine } from '../common';
@@ -33,6 +34,10 @@ export function SortActivity({ activity, onDone }: ActivityProps<Sort>) {
     <>
       <ActivityPrompt text={activity.prompt} />
       <p className="activity-hint">先点一张卡片，再点它该去的篮子。</p>
+      <div className="choice-row">
+        <SpeakOptions label="听待分的卡片" options={pool.map(({ text }) => text)} />
+        <SpeakOptions label="听篮子的名字" options={activity.buckets.map(({ label }) => label)} />
+      </div>
       {pool.length > 0 && (
         <ul className="card-pool" aria-label="待分的卡片">
           {pool.map((item) => (

@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { SpeakOptions } from '../../components/SpeakButton';
 import type { ChoiceActivity as Choice } from '../../content/types';
 import { ActivityPrompt, FeedbackCard } from '../common';
 import type { ActivityProps } from '../types';
@@ -20,6 +21,7 @@ function SingleChoice({ activity, onDone }: ActivityProps<Choice>) {
   return (
     <>
       <ActivityPrompt text={activity.prompt} id={promptId} />
+      <SpeakOptions options={activity.options.map((option) => option.text)} />
       <div className="option-list" role="group" aria-labelledby={promptId}>
         {activity.options.map((option) => (
           <button
@@ -67,6 +69,7 @@ function MultiChoice({ activity, onDone }: ActivityProps<Choice>) {
   return (
     <>
       <ActivityPrompt text={activity.prompt} id={promptId} />
+      <SpeakOptions options={activity.options.map((option) => option.text)} />
       <p className="activity-hint">可以选好几个。</p>
       <div className="option-list" role="group" aria-labelledby={promptId}>
         {activity.options.map((option) => (

@@ -1,7 +1,13 @@
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { makeProfile, renderWithStore, seededStorage, storedData } from '../../test/render';
+import {
+  TEST_NOW,
+  makeProfile,
+  renderWithStore,
+  seededStorage,
+  storedData,
+} from '../../test/render';
 import { CheckinPage } from './CheckinPage';
 
 function renderCheckin(age: number) {
@@ -107,5 +113,29 @@ describe('CheckinPage', () => {
     });
     expect(screen.getByText('小镇亮起了一扇窗')).toBeInTheDocument();
     expect(storedData(storage).profiles[0].checkins).toHaveLength(1);
+  });
+
+  it('warns before saving a check-in note into a full notebook without discarding earlier notes', async () => {
+    const notes = Array.from({ length: 500 }, (_, index) => ({
+      id: `note-${index}`,
+      at: TEST_NOW.toISOString(),
+      text: `旧笔记 ${index}`,
+    }));
+    const storage = seededStorage([makeProfile({ age: 11, notes })]);
+    renderWithStore(<CheckinPage />, { storage });
+    await userEvent.click(screen.getByRole('button', { name: '能量低 · 不愉快' }));
+    await userEvent.click(screen.getByRole('button', { name: /^难过/ }));
+    await userEvent.click(screen.getByRole('button', { name: '下一步' }));
+    await userEvent.click(screen.getByRole('button', { name: '下一步' }));
+    await userEvent.click(screen.getByRole('button', { name: '跳过' }));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: '新的想法' } });
+    await userEvent.click(screen.getByRole('button', { name: '下一步' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('小本子已经写满');
+    expect(screen.getByRole('textbox')).toHaveValue('新的想法');
+    expect(storedData(storage).profiles[0].notes).toEqual(notes);
+    await userEvent.click(screen.getByRole('button', { name: '跳过' }));
+    await userEvent.click(screen.getByRole('button', { name: '完成' }));
+    expect(storedData(storage).profiles[0].checkins).toHaveLength(1);
+    expect(storedData(storage).profiles[0].notes).toEqual(notes);
   });
 });

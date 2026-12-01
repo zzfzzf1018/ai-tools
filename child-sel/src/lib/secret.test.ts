@@ -1,6 +1,13 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { hashSecret, isLocked, isValidPin, registerFailure, verifySecret } from './secret';
+import {
+  hashSecret,
+  isLocked,
+  isValidPin,
+  isValidSecretEncoding,
+  registerFailure,
+  verifySecret,
+} from './secret';
 
 describe('secret hashing', () => {
   it('round-trips, rejects a wrong PIN and salts every hash', async () => {
@@ -10,6 +17,9 @@ describe('secret hashing', () => {
     expect(await verifySecret('0420', first.hash, first.salt)).toBe(true);
     expect(await verifySecret('0421', first.hash, first.salt)).toBe(false);
     expect(Buffer.from(first.salt, 'base64')).toHaveLength(16);
+    expect(isValidSecretEncoding(first.hash, first.salt)).toBe(true);
+    expect(isValidSecretEncoding(first.hash, '!')).toBe(false);
+    expect(isValidSecretEncoding(`${'A'.repeat(43)}=`, `${'A'.repeat(21)}B==`)).toBe(false);
   });
 
   it('accepts exactly four digits', () => {

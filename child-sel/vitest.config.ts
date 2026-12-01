@@ -8,6 +8,7 @@ export default defineConfig({
     __PWA__: 'false',
   },
   test: {
+    maxWorkers: 4,
     environment: 'jsdom',
     setupFiles: ['src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}', 'tools/**/*.test.ts'],

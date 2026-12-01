@@ -103,6 +103,7 @@ function reduceProfile(profile: Profile, action: Action): Profile {
             ...rest,
             timesCompleted: entry.timesCompleted + 1,
             completedAt: entry.completedAt ?? action.at,
+            lastCompletedAt: action.at,
           },
         },
         collection: profile.collection.includes(action.rewardId)
@@ -175,10 +176,15 @@ function reduceProfile(profile: Profile, action: Action): Profile {
     case 'note/add': {
       if (profile.band !== 'senior') return profile;
       const text = Array.from(action.note.text.trim()).slice(0, LIMITS.noteChars).join('').trim();
-      if (!text || profile.notes.some((note) => note.id === action.note.id)) return profile;
+      if (
+        !text ||
+        profile.notes.length >= LIMITS.notes ||
+        profile.notes.some((note) => note.id === action.note.id)
+      )
+        return profile;
       return {
         ...profile,
-        notes: newestLast([...profile.notes, { ...action.note, text }], LIMITS.notes),
+        notes: [...profile.notes, { ...action.note, text }],
       };
     }
     case 'note/delete':

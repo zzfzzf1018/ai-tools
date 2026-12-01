@@ -1,4 +1,16 @@
+import type { MissionProgress } from './schema';
+
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+export function latestCompletionTime(
+  progress: MissionProgress | undefined,
+  now: number,
+): number | undefined {
+  const dates = [progress?.completedAt, progress?.lastCompletedAt]
+    .map((at) => Date.parse(at ?? ''))
+    .filter((at) => Number.isFinite(at) && at <= now);
+  return dates.length ? Math.max(...dates) : undefined;
+}
 
 function pad(value: number): string {
   return String(value).padStart(2, '0');

@@ -59,7 +59,7 @@
       "icon": "build/icon.png"
     },
     "portable": {
-      "unpackDirName": false,
+      "unpackDirName": true,
       "artifactName": "HeartTalk-Town-${version}-x64-portable.${ext}"
     }
   },

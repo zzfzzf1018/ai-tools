@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { MoodMap } from '../../activities/moodmap/MoodMap';
+import { useAppStore } from '../../app/store';
 import { Guide } from '../../components/Guide';
 import { emotionById } from '../../content/emotions';
 import { LIMITS, type ContextId } from '../../lib/schema';
@@ -17,12 +18,14 @@ const BACK: Partial<Record<Step, Step>> = {
 const LEVEL_LABELS = ['很轻', '有一点', '中等', '比较强', '很强'];
 
 export function SeniorCheckin() {
+  const { profile } = useAppStore();
   const save = useCheckinSaver();
   const [step, setStep] = useState<Step>('map');
   const [emotions, setEmotions] = useState<string[]>([]);
   const [intensity, setIntensity] = useState(3);
   const [contexts, setContexts] = useState<ContextId[]>([]);
   const [note, setNote] = useState('');
+  const [noteError, setNoteError] = useState('');
   const levelId = useId();
 
   return (
@@ -107,12 +110,30 @@ export function SeniorCheckin() {
             <textarea
               value={note}
               maxLength={LIMITS.noteChars}
-              onChange={(event) => setNote(event.target.value)}
+              onChange={(event) => {
+                setNote(event.target.value);
+                setNoteError('');
+              }}
             />
             <span className="field-hint">会存进「我的小本子」。也可以不写。</span>
           </label>
+          {noteError && (
+            <p className="field-error" role="alert">
+              {noteError}
+            </p>
+          )}
           <div className="choice-row">
-            <button type="button" className="btn btn-primary" onClick={() => setStep('tools')}>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => {
+                if (note.trim() && (profile?.notes.length ?? 0) >= LIMITS.notes) {
+                  setNoteError('小本子已经写满。可以跳过这句话，或先去小本子删除不需要的笔记。');
+                  return;
+                }
+                setStep('tools');
+              }}
+            >
               下一步
             </button>
             <button

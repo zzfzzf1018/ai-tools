@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { SpeakButton } from '../../components/SpeakButton';
+import { SpeakButton, SpeakOptions } from '../../components/SpeakButton';
 import type { StoryActivity as Story, StoryChoice } from '../../content/types';
 import { FeedbackCard } from '../common';
 import type { ActivityProps } from '../types';
@@ -53,18 +53,21 @@ export function StoryActivity({
         />
       </div>
       {node.choices && (
-        <div className="option-list">
-          {node.choices.map((choice) => (
-            <button
-              key={choice.id}
-              type="button"
-              className="option"
-              data-kind={choice.kind}
-              onClick={() => choose(choice)}
-            >
-              {choice.text}
-            </button>
-          ))}
+        <div>
+          <SpeakOptions label="听故事选项" options={node.choices.map(({ text }) => text)} />
+          <div className="option-list">
+            {node.choices.map((choice) => (
+              <button
+                key={choice.id}
+                type="button"
+                className="option"
+                data-kind={choice.kind}
+                onClick={() => choose(choice)}
+              >
+                {choice.text}
+              </button>
+            ))}
+          </div>
         </div>
       )}
       {node.ending && (

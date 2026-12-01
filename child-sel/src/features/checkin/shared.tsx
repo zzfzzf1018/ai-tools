@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { useAppStore } from '../../app/store';
+import { SpeakOptions } from '../../components/SpeakButton';
 import { toolById } from '../../content/tools';
 import { newId } from '../../lib/ids';
 import { CONTEXT_IDS, CONTEXT_LABELS, type BodyPartId, type ContextId } from '../../lib/schema';
@@ -32,6 +33,10 @@ export function ContextPicker({
           {CONTEXT_LABELS[context]}
         </button>
       ))}
+      <SpeakOptions
+        label="听场景选项"
+        options={CONTEXT_IDS.map((context) => CONTEXT_LABELS[context])}
+      />
     </div>
   );
 }

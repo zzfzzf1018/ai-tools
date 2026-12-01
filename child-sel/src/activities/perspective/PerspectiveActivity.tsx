@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { SpeakOptions } from '../../components/SpeakButton';
 import { emotionById } from '../../content/emotions';
 import type { PerspectiveActivity as Perspective, PerspectiveView } from '../../content/types';
 import { ChoiceActivity } from '../choice/ChoiceActivity';
@@ -27,6 +28,10 @@ function ViewPanel({
   return (
     <div className="perspective-panel">
       <p className="perspective-question">{view.who}可能是什么心情？</p>
+      <SpeakOptions
+        label="听心情选项"
+        options={view.feelingChoices.map((id) => emotionById(id)?.name ?? id)}
+      />
       <div className="choice-row">
         {view.feelingChoices.map((id) => {
           const emotion = emotionById(id);
@@ -47,6 +52,7 @@ function ViewPanel({
         <>
           <p className="perspective-reveal">{`${view.who}当时的心情：${names(view.feelingAnswer)}`}</p>
           <p className="perspective-question">{view.who}心里是怎么想的？</p>
+          <SpeakOptions label="听想法选项" options={view.intentChoices.map(({ text }) => text)} />
           <div className="option-list">
             {view.intentChoices.map((intent) => (
               <button
@@ -89,6 +95,7 @@ export function PerspectiveActivity({
   return (
     <>
       <ActivityPrompt text={activity.scene} />
+      <SpeakOptions label="听人物视角" options={activity.views.map(({ who }) => who)} />
       <div className="perspective-tabs" role="tablist" aria-label="换个位置看看">
         {activity.views.map((view) => (
           <button

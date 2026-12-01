@@ -4,7 +4,7 @@ import { STORAGE_KEY } from '../lib/schema';
 export function BrowserSeat({ children }: { children: ReactNode }) {
   const locks = navigator.locks;
   const [state, setState] = useState<'waiting' | 'open' | 'unavailable'>(
-    locks ? 'waiting' : 'open',
+    locks ? 'waiting' : 'unavailable',
   );
   useEffect(() => {
     if (!locks) return;
@@ -37,7 +37,7 @@ export function BrowserSeat({ children }: { children: ReactNode }) {
       <p role="status">
         {state === 'waiting'
           ? '正在等待打开档案。如果小镇已在另一个窗口打开，请关闭那个窗口，避免覆盖记录。'
-          : '这个窗口无法安全地打开共享档案。请试试使用 HTTPS 站点或 Windows 版。'}
+          : '这个浏览器无法安全地保护共享档案。请使用新版 Chrome、Edge 或 Windows 版。'}
       </p>
     </main>
   );

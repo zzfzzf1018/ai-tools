@@ -3,11 +3,6 @@
   margin: 14mm;
 }
 
-@page family-a5 {
-  size: A5;
-  margin: 10mm;
-}
-
 @media print {
   body[data-print] .app-header,
   body[data-print] .notice,
@@ -33,9 +28,19 @@
     color: #000;
     background: #fff;
     break-inside: avoid;
+    break-after: page;
   }
 
   body[data-paper='a5'] .print-card {
-    page: family-a5;
+    height: 134mm;
+    break-after: auto;
+  }
+
+  body[data-paper='a5'] .print-card:nth-child(even) {
+    break-after: page;
+  }
+
+  body[data-print] .print-card:last-child {
+    break-after: auto;
   }
 }

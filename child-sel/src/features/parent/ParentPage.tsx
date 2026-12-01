@@ -12,6 +12,7 @@ import {
   helpfulTools,
   intensitySeries,
   leastPractisedAreas,
+  monthSummary,
   moodDistribution,
   topContexts,
   weekSummary,
@@ -24,9 +25,8 @@ import { ParentGate } from './ParentGate';
 function Trends({ profile, now }: { profile: Profile; now: Date }) {
   const [days, setDays] = useState<14 | 30>(14);
   const distribution = moodDistribution(profile.checkins, days, now);
-  const intensity = intensitySeries(profile.checkins, days, now).filter(
-    ({ average }) => average !== null,
-  );
+  const series = intensitySeries(profile.checkins, days, now);
+  const intensity = series.filter(({ average }) => average !== null);
   const contexts = topContexts(profile.checkins, days, now);
   return (
     <section className="help-section">
@@ -57,6 +57,41 @@ function Trends({ profile, now }: { profile: Profile; now: Date }) {
             ))}
           </ul>
           <h3>平均强度（只显示有签到的日期）</h3>
+          <svg
+            className="intensity-chart"
+            viewBox="0 0 310 150"
+            role="img"
+            aria-label={`近 ${days} 天情绪强度变化`}
+          >
+            {[1, 3, 5].map((level) => (
+              <g key={level}>
+                <line x1="30" x2="300" y1={125 - (level - 1) * 25} y2={125 - (level - 1) * 25} />
+                <text x="10" y={129 - (level - 1) * 25}>
+                  {level}
+                </text>
+              </g>
+            ))}
+            {series.map((entry, index) => {
+              if (entry.average === null) return null;
+              const x = 30 + (index * 270) / (series.length - 1);
+              const y = 125 - (entry.average - 1) * 25;
+              const previous = series[index - 1]?.average;
+              return (
+                <g key={entry.day}>
+                  {previous !== undefined && previous !== null && (
+                    <line
+                      className="chart-line"
+                      x1={30 + ((index - 1) * 270) / (series.length - 1)}
+                      y1={125 - (previous - 1) * 25}
+                      x2={x}
+                      y2={y}
+                    />
+                  )}
+                  <circle cx={x} cy={y} r="3" />
+                </g>
+              );
+            })}
+          </svg>
           <ul>
             {intensity.map(({ day, average }) => (
               <li key={day}>
@@ -102,13 +137,13 @@ function FamilyCards({ profile }: { profile: Profile }) {
       <h2>家庭任务卡</h2>
       <div className="choice-row no-print">
         <label>
-          纸张{' '}
+          打印方式{' '}
           <select
             value={paper}
             onChange={(event) => setPaper(event.target.value === 'a5' ? 'a5' : 'a4')}
           >
-            <option value="a4">A4</option>
-            <option value="a5">A5</option>
+            <option value="a4">A4：一页一张</option>
+            <option value="a5">A4：一页两张（A5）</option>
           </select>
         </label>
         <button type="button" className="btn btn-secondary" onClick={() => print('all')}>
@@ -151,30 +186,54 @@ function FamilyCards({ profile }: { profile: Profile }) {
 function ChildOverview({ profile }: { profile: Profile }) {
   const { dispatch, now } = useAppStore();
   const [remove, setRemove] = useState(0);
+  const [removeError, setRemoveError] = useState('');
+  const [period, setPeriod] = useState<'week' | 'month'>('week');
   const date = now();
-  const weekly = weekSummary(profile, MISSIONS, date);
+  const summary =
+    period === 'week'
+      ? weekSummary(profile, MISSIONS, date)
+      : monthSummary(profile, MISSIONS, date);
   const least = leastPractisedAreas(
     profile,
     MISSIONS.filter(({ band }) => band === profile.band),
+    date,
   );
   const tools = helpfulTools(profile.toolUses);
   return (
     <>
-      <section className="help-section">
-        <h2>本周概览</h2>
+      <section className="help-section" aria-label="练习概览">
+        <h2>{period === 'week' ? '本周概览' : '近 30 天概览'}</h2>
+        <div className="choice-row">
+          <button
+            type="button"
+            className="chip"
+            aria-pressed={period === 'week'}
+            onClick={() => setPeriod('week')}
+          >
+            本周
+          </button>
+          <button
+            type="button"
+            className="chip"
+            aria-pressed={period === 'month'}
+            onClick={() => setPeriod('month')}
+          >
+            近 30 天
+          </button>
+        </div>
         <p>
-          签到 {weekly.checkinDays} 天，完成 {weekly.completed} 个关卡。
+          签到 {summary.checkinDays} 天，完成 {summary.completed} 个关卡。
         </p>
         <p>
-          本周练过：
-          {AREAS.filter(({ id }) => weekly.areaCounts[id])
+          这段时间练过：
+          {AREAS.filter(({ id }) => summary.areaCounts[id])
             .map(({ skill }) => skill)
             .join('、') || '还没有记录'}
         </p>
         <p>最近较少练习：{least.map((area) => areaById(area)?.skill).join('、')}</p>
         <p>
           进行中的挑战：
-          {weekly.activeChallenge ? getMission(weekly.activeChallenge.missionId)?.title : '暂无'}
+          {summary.activeChallenge ? getMission(summary.activeChallenge.missionId)?.title : '暂无'}
         </p>
       </section>
       <Trends profile={profile} now={date} />
@@ -229,6 +288,7 @@ function ChildOverview({ profile }: { profile: Profile }) {
         <button type="button" className="btn btn-quiet" onClick={() => setRemove(1)}>
           删除这个档案
         </button>
+        {removeError && <p role="alert">{removeError}</p>}
         <ConfirmDialog
           open={remove > 0}
           title={remove === 1 ? `删除「${profile.nickname}」？` : '确定永久删除？'}
@@ -238,7 +298,9 @@ function ChildOverview({ profile }: { profile: Profile }) {
           onConfirm={() => {
             if (remove === 1) setRemove(2);
             else {
-              dispatch({ type: 'profile/delete', id: profile.id });
+              if (!dispatch({ type: 'profile/delete', id: profile.id })) {
+                setRemoveError('无法删除档案，请检查设备存储空间和权限。');
+              }
               setRemove(0);
             }
           }}

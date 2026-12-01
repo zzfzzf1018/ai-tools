@@ -12,10 +12,32 @@ import { useBreakReminder } from './useBreakReminder';
 
 export const NOTICE_TEXT: Record<StoreNotice, string> = {
   'corrupt-recovered': '之前的记录读不出来，已经另存一份，现在从头开始。',
+  'partial-recovered': '有些记录读不出来，原始资料已另存一份。其他记录可以继续使用。',
+  'damaged-notebook-lock':
+    '有小本子的密码资料损坏，其笔记暂不显示。原始资料仍在，本次无法保存；请联系维护者恢复。',
+  'damaged-parent-pin': '家长密码资料损坏。原始资料仍在，本次无法保存；请联系维护者恢复。',
+  'damaged-retry-state': '密码重试记录损坏，原始资料仍在，本次无法保存。验证密码需要等待一分钟。',
+  'corrupt-backup-failed': '之前的记录读不出来，也无法另存。原记录仍在，本次的新记录无法保存。',
   'storage-unavailable': '这台设备暂时不能保存记录，关掉后记录会消失。',
   'future-version': '这份记录来自更新的版本，本次不会保存修改。',
   'save-failed': '保存失败：存储空间可能满了。',
+  'recovery-copies-block-deletion':
+    '旧恢复副本可能包含私密资料。请先到家长区清理恢复副本，再导入或删除。',
+  'recovery-check-failed': '无法检查旧恢复副本，未执行导入或删除。请检查设备存储权限。',
 };
+
+export function dismissFor(notice: StoreNotice, dismiss: () => void) {
+  return notice === 'corrupt-backup-failed' ||
+    notice === 'storage-unavailable' ||
+    notice === 'future-version' ||
+    notice === 'damaged-notebook-lock' ||
+    notice === 'damaged-parent-pin' ||
+    notice === 'damaged-retry-state' ||
+    notice === 'recovery-copies-block-deletion' ||
+    notice === 'recovery-check-failed'
+    ? undefined
+    : dismiss;
+}
 
 export function themeFor(profile: Profile | null): 'junior' | 'senior-light' | 'senior-dark' {
   if (!profile || profile.band === 'junior') return 'junior';
@@ -105,7 +127,9 @@ export function Layout({ children }: { children: ReactNode }) {
           </a>
         </nav>
       </header>
-      {notice && <Notice message={NOTICE_TEXT[notice]} onDismiss={dismissNotice} />}
+      {notice && (
+        <Notice message={NOTICE_TEXT[notice]} onDismiss={dismissFor(notice, dismissNotice)} />
+      )}
       <main id="main" className="app-main">
         {children}
       </main>

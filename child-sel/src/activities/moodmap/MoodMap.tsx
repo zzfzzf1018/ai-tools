@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { SpeakOptions } from '../../components/SpeakButton';
 import { QUADRANT_LABELS, emotionById, emotionsFor } from '../../content/emotions';
 import type { Band, Quadrant } from '../../content/types';
 import { shuffle } from '../../lib/shuffle';
@@ -54,20 +55,26 @@ function PlaceMode({ emotionIds, seed, onDone }: Extract<MoodMapProps, { mode: '
   return (
     <div className="moodmap">
       {pool.length > 0 && (
-        <ul className="card-pool" aria-label="待放的词">
-          {pool.map((id) => (
-            <li key={id}>
-              <button
-                type="button"
-                className="option option-card"
-                aria-pressed={selected === id}
-                onClick={() => setSelected(selected === id ? null : id)}
-              >
-                {wordLabel(id)}
-              </button>
-            </li>
-          ))}
-        </ul>
+        <>
+          <SpeakOptions
+            label="听待放的情绪词"
+            options={pool.map((id) => emotionById(id)?.name ?? id)}
+          />
+          <ul className="card-pool" aria-label="待放的词">
+            {pool.map((id) => (
+              <li key={id}>
+                <button
+                  type="button"
+                  className="option option-card"
+                  aria-pressed={selected === id}
+                  onClick={() => setSelected(selected === id ? null : id)}
+                >
+                  {wordLabel(id)}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
       <div className="moodmap-grid">
         <span className="moodmap-axis moodmap-axis-top">能量高</span>
@@ -139,25 +146,33 @@ function PickMode({ band, max, initial, onChange }: Extract<MoodMapProps, { mode
         <span className="moodmap-axis moodmap-axis-bottom">能量低</span>
       </div>
       {open && (
-        <ul className="moodmap-choices" aria-label={QUADRANT_LABELS[open].label}>
-          {words
-            .filter((emotion) => emotion.quadrant === open)
-            .map((emotion) => (
-              <li key={emotion.id}>
-                <button
-                  type="button"
-                  className="word-choice"
-                  aria-pressed={picked.includes(emotion.id)}
-                  onClick={() => toggle(emotion.id)}
-                >
-                  <span className="word-name">
-                    {emotion.name} <span aria-hidden="true">{emotion.emoji}</span>
-                  </span>
-                  <span className="word-explain">{emotion.explain}</span>
-                </button>
-              </li>
-            ))}
-        </ul>
+        <>
+          <SpeakOptions
+            label="听这个区域的情绪词"
+            options={words
+              .filter((emotion) => emotion.quadrant === open)
+              .map(({ name, explain }) => `${name}。${explain}`)}
+          />
+          <ul className="moodmap-choices" aria-label={QUADRANT_LABELS[open].label}>
+            {words
+              .filter((emotion) => emotion.quadrant === open)
+              .map((emotion) => (
+                <li key={emotion.id}>
+                  <button
+                    type="button"
+                    className="word-choice"
+                    aria-pressed={picked.includes(emotion.id)}
+                    onClick={() => toggle(emotion.id)}
+                  >
+                    <span className="word-name">
+                      {emotion.name} <span aria-hidden="true">{emotion.emoji}</span>
+                    </span>
+                    <span className="word-explain">{emotion.explain}</span>
+                  </button>
+                </li>
+              ))}
+          </ul>
+        </>
       )}
       {picked.length > 0 && (
         <p className="moodmap-summary">

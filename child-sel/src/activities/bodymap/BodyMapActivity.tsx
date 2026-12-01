@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { SpeakOptions } from '../../components/SpeakButton';
 import { emotionById } from '../../content/emotions';
 import type { BodyMapActivity as BodyMap } from '../../content/types';
 import { BODY_PART_IDS, BODY_PART_LABELS, type BodyPartId } from '../../lib/schema';
@@ -31,6 +32,10 @@ export function BodyMapActivity({ activity, onDone }: ActivityProps<BodyMap>) {
     <>
       <ActivityPrompt text={activity.prompt} />
       <p className="activity-hint">点一点身体的部位，再选一种感觉。</p>
+      <SpeakOptions
+        label="听可以选择的身体部位"
+        options={activity.parts.map(({ id }) => BODY_PART_LABELS[id])}
+      />
       <div className="bodymap">
         <div className="body-stage">
           <Figure />
@@ -57,6 +62,7 @@ export function BodyMapActivity({ activity, onDone }: ActivityProps<BodyMap>) {
           {active && (
             <>
               <p className="body-question">{BODY_PART_LABELS[active]}有什么感觉？</p>
+              <SpeakOptions label="听身体感觉选项" options={available.get(active) ?? []} />
               <div className="choice-row">
                 {(available.get(active) ?? []).map((sensation) => (
                   <button
@@ -78,6 +84,10 @@ export function BodyMapActivity({ activity, onDone }: ActivityProps<BodyMap>) {
           {ready && (
             <>
               <p className="body-question">这些感觉可能是哪种心情？</p>
+              <SpeakOptions
+                label="听心情选项"
+                options={activity.emotionChoices.map((id) => emotionById(id)?.name ?? id)}
+              />
               <div className="choice-row">
                 {activity.emotionChoices.map((id) => {
                   const entry = emotionById(id);

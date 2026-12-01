@@ -3,9 +3,9 @@
 一个扁平式（flat）单仓多包（monorepo）仓库，集中存放多个**彼此独立**的个人工具与学习类应用。每个子目录都是一套自包含的工程，拥有各自的依赖清单、构建脚本与说明文档，**没有**统一的根 `package.json`、没有 pnpm/yarn workspace 抽象层——仓库只是用 Git 把它们归到一起，便于统一版本管理与 GitHub Actions 自动发布。
 
 - **远端**：`https://github.com/zzfzzf1018/ai-tools`
-- **发布**：各包通过独立 tag（带前缀，如 `children-eng-study-v1.6.0`、`web-blocker-v1.4.8`）触发 `.github/workflows/` 下的专属流水线，自动构建并发布到 GitHub Releases；`word-memory` 额外发布到 GitHub Pages 站点。
+- **发布**：多数包通过独立 tag（带前缀，如 `children-eng-study-v1.6.0`、`web-blocker-v1.4.8`）触发专属发布流水线；`child-sel` 在 `main` 的版本增加时发布。`word-memory` 额外发布到 GitHub Pages 站点。
 - **许可证**：各包独立声明（多为 `MIT`；少数未授予开源许可，见各子目录说明）。
-- **当前状态**（2026-11-17）：`main` 与远端同步，工作树干净；11 个实际工具包 + 1 个空占位目录；已累计 61 个版本 tag、9 条工作流。
+- **项目规模**：12 个实际工具包 + 1 个空占位目录；11 条 CI / 发布工作流。
 
 ---
 

@@ -79,3 +79,29 @@
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
+
+.intensity-chart {
+  display: block;
+  width: min(100%, 620px);
+  margin: 12px 0;
+  overflow: visible;
+}
+
+.intensity-chart line {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.intensity-chart .chart-line {
+  stroke: var(--brand);
+  stroke-width: 2;
+}
+
+.intensity-chart text {
+  fill: var(--ink-soft);
+  font-size: 10px;
+}
+
+.intensity-chart circle {
+  fill: var(--brand);
+}

@@ -10,10 +10,10 @@ function AdultsForm({ initial }: { initial: TrustedAdult[] }) {
   const [chosen, setChosen] = useState<Readonly<Record<string, string>>>(() =>
     Object.fromEntries(initial.map((adult) => [adult.role, adult.name ?? ''])),
   );
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState<'saved' | 'temporary' | null>(null);
 
   function toggle(role: string) {
-    setSaved(false);
+    setSaved(null);
     if (role in chosen) {
       const next = { ...chosen };
       delete next[role];
@@ -31,9 +31,9 @@ function AdultsForm({ initial }: { initial: TrustedAdult[] }) {
         const adults = HELP.roles
           .filter((role) => role in chosen)
           .map((role) => ({ role, name: sanitizeShortText(chosen[role], LIMITS.adultNameChars) }));
-        dispatch({ type: 'adults/set', adults });
+        const persisted = dispatch({ type: 'adults/set', adults });
         setChosen(Object.fromEntries(adults.map((adult) => [adult.role, adult.name])));
-        setSaved(true);
+        setSaved(persisted ? 'saved' : 'temporary');
       }}
     >
       <fieldset className="field">
@@ -52,7 +52,7 @@ function AdultsForm({ initial }: { initial: TrustedAdult[] }) {
                   placeholder="称呼，可以不填"
                   value={chosen[role]}
                   onChange={(event) => {
-                    setSaved(false);
+                    setSaved(null);
                     setChosen({ ...chosen, [role]: event.target.value });
                   }}
                 />
@@ -65,7 +65,11 @@ function AdultsForm({ initial }: { initial: TrustedAdult[] }) {
       <button type="submit" className="btn btn-primary">
         保存
       </button>
-      {saved && <p className="activity-status">已保存。</p>}
+      {saved && (
+        <p className="activity-status" role="status">
+          {saved === 'saved' ? '已保存。' : '暂时只在当前窗口，关闭后会丢失。'}
+        </p>
+      )}
     </form>
   );
 }

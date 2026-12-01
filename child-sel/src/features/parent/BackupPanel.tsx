@@ -14,11 +14,12 @@ const ERRORS = {
   invalid: '文件内容不完整',
 };
 
-export function BackupPanel() {
-  const { data, now, dispatch, clearLocalData } = useAppStore();
+export function BackupPanel({ exportOnly = false }: { exportOnly?: boolean }) {
+  const { data, now, dispatch, clearLocalData, clearRecoveryCopies } = useAppStore();
   const [message, setMessage] = useState('');
   const [incoming, setIncoming] = useState<{ data: AppData; dropped: number } | null>(null);
   const [clear, setClear] = useState(0);
+  const [clearRecovery, setClearRecovery] = useState(0);
   const [reading, setReading] = useState(false);
   const confirmed = useRef(false);
   const preview = incoming && previewImport(data, incoming.data, incoming.dropped);
@@ -66,6 +67,46 @@ export function BackupPanel() {
     }
   }
 
+  const recoveryControls = (
+    <>
+      <button type="button" className="btn btn-quiet" onClick={() => setClearRecovery(1)}>
+        清理旧恢复副本
+      </button>
+      <ConfirmDialog
+        open={clearRecovery > 0}
+        title={clearRecovery === 1 ? '清理旧恢复副本？' : '确定删除恢复副本？'}
+        message="恢复副本可能包含损坏前的私密笔记，删除后无法找回；当前档案不会删除。请先确认不再需要这些副本。"
+        confirmLabel={clearRecovery === 1 ? '继续' : '删除恢复副本'}
+        onCancel={() => setClearRecovery(0)}
+        onConfirm={() => {
+          if (clearRecovery === 1) setClearRecovery(2);
+          else {
+            setClearRecovery(0);
+            setMessage(
+              clearRecoveryCopies()
+                ? '恢复副本已清理。如仍不能保存，请关闭并重新打开小镇。'
+                : '无法清理恢复副本，请检查设备存储权限。',
+            );
+          }
+        }}
+      />
+    </>
+  );
+
+  if (exportOnly) {
+    return (
+      <section className="help-section">
+        <h2>先导出备份</h2>
+        <p>密码没有保存。可先导出当前档案；备份不包含小本子笔记或密码。</p>
+        <button type="button" className="btn btn-secondary" onClick={download}>
+          导出备份
+        </button>
+        {recoveryControls}
+        {message && <p role="status">{message}</p>}
+      </section>
+    );
+  }
+
   return (
     <section className="help-section">
       <h2>备份与恢复</h2>
@@ -77,6 +118,7 @@ export function BackupPanel() {
         <button type="button" className="btn btn-quiet" onClick={() => setClear(1)}>
           清空全部资料
         </button>
+        {recoveryControls}
       </div>
       <label className="field">
         <span>选择备份文件</span>
@@ -105,9 +147,13 @@ export function BackupPanel() {
         onConfirm={() => {
           if (!incoming || confirmed.current) return;
           confirmed.current = true;
-          dispatch({ type: 'data/replace', data: applyImport(data, incoming.data) });
+          const saved = dispatch({ type: 'data/replace', data: applyImport(data, incoming.data) });
           setIncoming(null);
-          setMessage('已恢复备份。');
+          setMessage(
+            saved
+              ? '已恢复备份。'
+              : '恢复失败：无法保存备份，原有记录没有更改。请检查设备存储空间和权限。',
+          );
         }}
       />
       <ConfirmDialog

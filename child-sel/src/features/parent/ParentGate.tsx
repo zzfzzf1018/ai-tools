@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useAppStore } from '../../app/store';
+import { useRecoveryDelay } from '../../app/useRecoveryDelay';
+import { BackupPanel } from './BackupPanel';
 import {
   hashSecret,
   isValidPin,
@@ -24,7 +26,9 @@ export function ParentGate({
     data: { parent },
     now,
     dispatch,
+    damagedParentPin,
   } = useAppStore();
+  const recoveryDelay = useRecoveryDelay();
   const hasPin = Boolean(parent.pinHash && parent.pinSalt);
   const [unlocked, setUnlocked] = useState(false);
   const [stage, setStage] = useState<Stage>(change ? 'old' : 'default');
@@ -35,6 +39,7 @@ export function ParentGate({
   const [phrase, setPhrase] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const [offerRecovery, setOfferRecovery] = useState(false);
   const pending = useRef(false);
   const active = useRef(false);
   const waitUntil = stage === 'waiting' ? start + PIN_RESET_WAIT_MS : parent.lockedUntil;
@@ -65,8 +70,10 @@ export function ParentGate({
       return;
     }
     if (!setting && lockRemainingSeconds(parent, now().getTime())) return;
+    if (!setting && !recoveryDelay.allow()) return;
     if (!globalThis.crypto?.subtle) {
       setMessage('这个页面不能使用密码功能。请使用 HTTPS 或 Windows 版。');
+      if (!hasPin && !change) setOfferRecovery(true);
       return;
     }
     pending.current = true;
@@ -76,7 +83,11 @@ export function ParentGate({
       if (setting) {
         const secret = await hashSecret(pin);
         if (!active.current) return;
-        dispatch({ type: 'parent/pin', ...secret });
+        if (!dispatch({ type: 'parent/pin', ...secret })) {
+          setMessage('无法保存密码。请检查设备存储空间和权限后重试。');
+          if (!hasPin && !change) setOfferRecovery(true);
+          return;
+        }
         if (change) onChanged?.();
         else setUnlocked(true);
       } else {
@@ -92,13 +103,16 @@ export function ParentGate({
         } else {
           const time = now().getTime();
           setClock(time);
-          dispatch({ type: 'parent/failure', now: time });
+          if (!dispatch({ type: 'parent/failure', now: time })) recoveryDelay.defer();
           setMessage('密码不对，再试一次。');
         }
       }
     } catch (error) {
       console.error('Parent PIN operation failed.', error);
-      if (active.current) setMessage('密码操作失败，请重新尝试。');
+      if (active.current) {
+        setMessage('密码操作失败，请重新尝试。');
+        if (!hasPin && !change) setOfferRecovery(true);
+      }
     } finally {
       if (active.current) {
         setPin('');
@@ -109,6 +123,14 @@ export function ParentGate({
     }
   }
 
+  if (damagedParentPin) {
+    return (
+      <section className="page page-narrow">
+        <h1>家长区</h1>
+        <p role="status">家长密码资料损坏，原始资料仍在。请联系维护者恢复。</p>
+      </section>
+    );
+  }
   if (unlocked && hasPin && !change) return children;
   return (
     <section className={change ? undefined : 'page page-narrow'}>
@@ -188,7 +210,7 @@ export function ParentGate({
             <button
               type="submit"
               className="btn btn-primary"
-              disabled={busy || (!setting && remaining > 0)}
+              disabled={busy || (!setting && (remaining > 0 || recoveryDelay.remaining > 0))}
             >
               {setting ? '保存密码' : change ? '验证原密码' : '进入家长区'}
             </button>
@@ -208,9 +230,15 @@ export function ParentGate({
             )}
           </div>
           {!setting && remaining > 0 && <p role="status">请 {remaining} 秒后再试</p>}
+          {!setting && recoveryDelay.remaining > 0 && (
+            <p role="status">
+              设备无法保存尝试次数，为保护资料请 {recoveryDelay.remaining} 秒后再试。
+            </p>
+          )}
         </form>
       )}
       {message && (remaining === 0 || stage !== 'default') && <p role="alert">{message}</p>}
+      {offerRecovery && !hasPin && !change && <BackupPanel exportOnly />}
       {!change && (
         <a className="back-link" href="#/home">
           回到小镇

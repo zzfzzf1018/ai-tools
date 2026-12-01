@@ -25,13 +25,25 @@ import {
   type TrustedAdult,
 } from './schema';
 import { isFutureBeyondTolerance, isValidDate } from './time';
+import { isValidSecretEncoding } from './secret';
 
 export type ValidationResult =
-  { ok: true; value: AppData; dropped: number } | { ok: false; errors: string[] };
+  | {
+      ok: true;
+      value: AppData;
+      dropped: number;
+      damagedNotebookProfileIds: string[];
+      damagedParentPin: boolean;
+      damagedRetryState: boolean;
+    }
+  | { ok: false; errors: string[] };
 
 type UnknownRecord = Record<string, unknown>;
 interface Counter {
   dropped: number;
+  damagedNotebookProfileIds: string[];
+  damagedParentPin: boolean;
+  damagedRetryState: boolean;
 }
 
 const TOOL_AFTER: readonly ToolAfter[] = ['better', 'same', 'worse'];
@@ -48,8 +60,8 @@ function isIntInRange(value: unknown, min: number, max: number): value is number
   return typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max;
 }
 
-function isPastDate(value: unknown, now: Date): value is string {
-  return isValidDate(value) && !isFutureBeyondTolerance(value, now);
+function isPastDate(value: unknown, now: Date | null): value is string {
+  return isValidDate(value) && (now === null || !isFutureBeyondTolerance(value, now));
 }
 
 function includes<T extends string>(list: readonly T[], value: unknown): value is T {
@@ -97,7 +109,10 @@ function validateList<T extends { at: string; id?: string }>(
   limit: number,
   counter: Counter,
 ): T[] {
-  if (!Array.isArray(raw)) return [];
+  if (!Array.isArray(raw)) {
+    if (raw !== undefined) counter.dropped += 1;
+    return [];
+  }
   const valid: T[] = [];
   const ids = new Set<string>();
   for (const entry of raw) {
@@ -112,29 +127,40 @@ function validateList<T extends { at: string; id?: string }>(
   return keepNewest(valid, limit, counter);
 }
 
-function validateSettings(raw: unknown, band: Band): ProfileSettings {
+function validateSettings(raw: unknown, band: Band, counter: Counter): ProfileSettings {
   const settings = defaultSettings(band);
-  if (!isRecord(raw)) return settings;
+  if (!isRecord(raw)) {
+    if (raw !== undefined) counter.dropped += 1;
+    return settings;
+  }
   if (typeof raw.autoRead === 'boolean') settings.autoRead = raw.autoRead;
+  else if (raw.autoRead !== undefined) counter.dropped += 1;
   if (typeof raw.rate === 'number' && raw.rate >= MIN_RATE && raw.rate <= MAX_RATE) {
     settings.rate = Math.round(raw.rate * 10) / 10;
-  }
+  } else if (raw.rate !== undefined) counter.dropped += 1;
   const fontScale = FONT_SCALES.find((scale) => scale === raw.fontScale);
   if (fontScale !== undefined) settings.fontScale = fontScale;
+  else if (raw.fontScale !== undefined) counter.dropped += 1;
   if (typeof raw.reducedMotion === 'boolean') settings.reducedMotion = raw.reducedMotion;
+  else if (raw.reducedMotion !== undefined) counter.dropped += 1;
   if (raw.theme === 'light' || raw.theme === 'dark') settings.theme = raw.theme;
+  else if (raw.theme !== undefined) counter.dropped += 1;
   const minutes = BREAK_REMINDER_MINUTES.find((value) => value === raw.breakReminderMin);
   if (minutes !== undefined) settings.breakReminderMin = minutes;
+  else if (raw.breakReminderMin !== undefined) counter.dropped += 1;
   return settings;
 }
 
 function validateProgress(
   raw: unknown,
-  now: Date,
+  now: Date | null,
   counter: Counter,
 ): Record<string, MissionProgress> {
   const progress: Record<string, MissionProgress> = {};
-  if (!isRecord(raw)) return progress;
+  if (!isRecord(raw)) {
+    if (raw !== undefined) counter.dropped += 1;
+    return progress;
+  }
   for (const [missionId, entry] of Object.entries(raw)) {
     if (!isRecord(entry) || !isIntInRange(entry.timesCompleted, 0, 1_000_000)) {
       counter.dropped += 1;
@@ -142,29 +168,45 @@ function validateProgress(
     }
     const value: MissionProgress = { timesCompleted: entry.timesCompleted };
     if (isPastDate(entry.completedAt, now)) value.completedAt = entry.completedAt;
+    else if (entry.completedAt !== undefined) counter.dropped += 1;
+    if (isPastDate(entry.lastCompletedAt, now)) value.lastCompletedAt = entry.lastCompletedAt;
+    else if (entry.lastCompletedAt !== undefined) counter.dropped += 1;
     if (isIntInRange(entry.resumeStep, 0, 50)) value.resumeStep = entry.resumeStep;
+    else if (entry.resumeStep !== undefined) counter.dropped += 1;
     if (entry.rating === 1 || entry.rating === 2 || entry.rating === 3) value.rating = entry.rating;
+    else if (entry.rating !== undefined) counter.dropped += 1;
     progress[missionId] = value;
   }
   return progress;
 }
 
-function uniqueStrings(raw: unknown): string[] {
-  if (!Array.isArray(raw)) return [];
-  return [...new Set(raw.filter(isNonEmptyString))];
+function uniqueStrings(raw: unknown, counter: Counter): string[] {
+  if (!Array.isArray(raw)) {
+    if (raw !== undefined) counter.dropped += 1;
+    return [];
+  }
+  const strings = new Set<string>();
+  for (const value of raw) {
+    if (!isNonEmptyString(value) || strings.has(value)) counter.dropped += 1;
+    else strings.add(value);
+  }
+  return [...strings];
 }
 
-function validateEndings(raw: unknown): Record<string, string[]> {
+function validateEndings(raw: unknown, counter: Counter): Record<string, string[]> {
   const endings: Record<string, string[]> = {};
-  if (!isRecord(raw)) return endings;
+  if (!isRecord(raw)) {
+    if (raw !== undefined) counter.dropped += 1;
+    return endings;
+  }
   for (const [storyId, list] of Object.entries(raw)) {
-    const values = uniqueStrings(list);
+    const values = uniqueStrings(list, counter);
     if (values.length) endings[storyId] = values;
   }
   return endings;
 }
 
-function validateChallenge(raw: unknown, now: Date): (Challenge & { at: string }) | null {
+function validateChallenge(raw: unknown, now: Date | null): (Challenge & { at: string }) | null {
   if (!isRecord(raw) || !isNonEmptyString(raw.missionId) || !isPastDate(raw.addedAt, now)) {
     return null;
   }
@@ -177,7 +219,7 @@ function validateChallenge(raw: unknown, now: Date): (Challenge & { at: string }
   return challenge;
 }
 
-export function validateCheckin(raw: unknown, now: Date): CheckIn | null {
+export function validateCheckin(raw: unknown, now: Date | null): CheckIn | null {
   if (!isRecord(raw) || !isNonEmptyString(raw.id) || !isPastDate(raw.at, now)) return null;
   const emotionIds = raw.emotionIds;
   if (
@@ -208,7 +250,7 @@ export function validateCheckin(raw: unknown, now: Date): CheckIn | null {
   return checkin;
 }
 
-function validateToolUse(raw: unknown, now: Date): ToolUse | null {
+function validateToolUse(raw: unknown, now: Date | null): ToolUse | null {
   if (!isRecord(raw) || !isNonEmptyString(raw.toolId) || !isPastDate(raw.at, now)) return null;
   const use: ToolUse = { toolId: raw.toolId, at: raw.at };
   if (raw.after !== undefined) {
@@ -218,29 +260,51 @@ function validateToolUse(raw: unknown, now: Date): ToolUse | null {
   return use;
 }
 
-function validateNote(raw: unknown, now: Date): Note | null {
+function validateNote(raw: unknown, now: Date | null): Note | null {
   if (!isRecord(raw) || !isNonEmptyString(raw.id) || !isPastDate(raw.at, now)) return null;
   if (!isNonEmptyString(raw.text) || charLength(raw.text) > LIMITS.noteChars) return null;
   return { id: raw.id, at: raw.at, text: raw.text };
 }
 
-function validateAdults(raw: unknown): TrustedAdult[] {
-  if (!Array.isArray(raw)) return [];
+function validateAdults(raw: unknown, counter: Counter): TrustedAdult[] {
+  if (!Array.isArray(raw)) {
+    if (raw !== undefined) counter.dropped += 1;
+    return [];
+  }
   const adults: TrustedAdult[] = [];
   for (const entry of raw) {
-    if (!isRecord(entry) || !isNonEmptyString(entry.role)) continue;
+    if (!isRecord(entry) || !isNonEmptyString(entry.role)) {
+      counter.dropped += 1;
+      continue;
+    }
     const adult: TrustedAdult = { role: sanitizeShortText(entry.role, 12) };
+    if (adult.role !== entry.role) counter.dropped += 1;
     if (typeof entry.name === 'string') {
       const name = sanitizeShortText(entry.name, LIMITS.adultNameChars);
       if (name) adult.name = name;
-    }
+      if (name !== entry.name) counter.dropped += 1;
+    } else if (entry.name !== undefined) counter.dropped += 1;
     if (adult.role && !adults.some((existing) => existing.role === adult.role)) adults.push(adult);
+    else counter.dropped += 1;
   }
   return adults;
 }
 
-function validateLock(raw: unknown): SecretLock | null {
-  if (!isRecord(raw) || !isNonEmptyString(raw.hash) || !isNonEmptyString(raw.salt)) return null;
+function validateLock(raw: unknown, counter: Counter): SecretLock | null {
+  if (
+    !isRecord(raw) ||
+    typeof raw.hash !== 'string' ||
+    typeof raw.salt !== 'string' ||
+    !isValidSecretEncoding(raw.hash, raw.salt)
+  )
+    return null;
+  if (
+    (raw.failedAttempts !== undefined && !isIntInRange(raw.failedAttempts, 0, 1000)) ||
+    (raw.lockedUntil !== undefined &&
+      (typeof raw.lockedUntil !== 'number' || !Number.isFinite(raw.lockedUntil)))
+  ) {
+    counter.damagedRetryState = true;
+  }
   const lock: SecretLock = {
     hash: raw.hash,
     salt: raw.salt,
@@ -252,12 +316,30 @@ function validateLock(raw: unknown): SecretLock | null {
   return lock;
 }
 
-function validateParent(raw: unknown): ParentState {
+function validateParent(raw: unknown, counter: Counter): ParentState {
   const parent: ParentState = { failedAttempts: 0 };
-  if (!isRecord(raw)) return parent;
-  if (isNonEmptyString(raw.pinHash) && isNonEmptyString(raw.pinSalt)) {
+  if (!isRecord(raw)) {
+    if (raw !== undefined) counter.damagedParentPin = true;
+    return parent;
+  }
+  if (raw.pinHash !== undefined || raw.pinSalt !== undefined) {
+    if (
+      typeof raw.pinHash !== 'string' ||
+      typeof raw.pinSalt !== 'string' ||
+      !isValidSecretEncoding(raw.pinHash, raw.pinSalt)
+    ) {
+      counter.damagedParentPin = true;
+      return parent;
+    }
     parent.pinHash = raw.pinHash;
     parent.pinSalt = raw.pinSalt;
+    if (
+      (raw.failedAttempts !== undefined && !isIntInRange(raw.failedAttempts, 0, 1000)) ||
+      (raw.lockedUntil !== undefined &&
+        (typeof raw.lockedUntil !== 'number' || !Number.isFinite(raw.lockedUntil)))
+    ) {
+      counter.damagedRetryState = true;
+    }
   }
   if (isIntInRange(raw.failedAttempts, 0, 1000)) parent.failedAttempts = raw.failedAttempts;
   if (typeof raw.lockedUntil === 'number' && Number.isFinite(raw.lockedUntil)) {
@@ -266,7 +348,7 @@ function validateParent(raw: unknown): ParentState {
   return parent;
 }
 
-function validateProfile(raw: unknown, now: Date, counter: Counter): Profile | null {
+function validateProfile(raw: unknown, now: Date | null, counter: Counter): Profile | null {
   if (!isRecord(raw) || !isNonEmptyString(raw.id)) return null;
   const nickname = typeof raw.nickname === 'string' ? sanitizeNickname(raw.nickname) : null;
   if (!nickname || !isNonEmptyString(raw.avatar) || raw.avatar.length > 16) return null;
@@ -287,10 +369,10 @@ function validateProfile(raw: unknown, now: Date, counter: Counter): Profile | n
     avatar: raw.avatar,
     band,
     createdAt: raw.createdAt,
-    settings: validateSettings(raw.settings, band),
+    settings: validateSettings(raw.settings, band, counter),
     progress: validateProgress(raw.progress, now, counter),
-    endingsSeen: validateEndings(raw.endingsSeen),
-    collection: uniqueStrings(raw.collection),
+    endingsSeen: validateEndings(raw.endingsSeen, counter),
+    collection: uniqueStrings(raw.collection, counter),
     challenges,
     checkins: validateList(
       raw.checkins,
@@ -304,28 +386,41 @@ function validateProfile(raw: unknown, now: Date, counter: Counter): Profile | n
       LIMITS.toolUses,
       counter,
     ),
-    trustedAdults: validateAdults(raw.trustedAdults),
+    trustedAdults: validateAdults(raw.trustedAdults, counter),
     notes: validateList(raw.notes, (entry) => validateNote(entry, now), LIMITS.notes, counter),
     sayItCount: isIntInRange(raw.sayItCount, 0, 1_000_000) ? raw.sayItCount : 0,
   };
   if (raw.notebookLock !== undefined) {
-    const lock = validateLock(raw.notebookLock);
+    const lock = validateLock(raw.notebookLock, counter);
     if (lock) profile.notebookLock = lock;
-    else counter.dropped += 1;
+    else {
+      counter.dropped += 1;
+      counter.damagedNotebookProfileIds.push(profile.id);
+      profile.notes = [];
+    }
   }
   return profile;
 }
 
-export function validateAppData(input: unknown, now: Date): ValidationResult {
+export function validateAppData(
+  input: unknown,
+  now: Date,
+  options: { preserveFutureDates?: boolean } = {},
+): ValidationResult {
   if (!isRecord(input)) return { ok: false, errors: ['数据不是有效的对象'] };
   if (input.schemaVersion !== SCHEMA_VERSION) return { ok: false, errors: ['不支持的数据版本'] };
   if (!Array.isArray(input.profiles)) return { ok: false, errors: ['缺少档案列表'] };
   if (input.profiles.length > LIMITS.profiles) return { ok: false, errors: ['档案数量超过上限'] };
-  const counter: Counter = { dropped: 0 };
+  const counter: Counter = {
+    dropped: 0,
+    damagedNotebookProfileIds: [],
+    damagedParentPin: false,
+    damagedRetryState: false,
+  };
   const profiles: Profile[] = [];
   const ids = new Set<string>();
   for (const raw of input.profiles) {
-    const profile = validateProfile(raw, now, counter);
+    const profile = validateProfile(raw, options.preserveFutureDates ? null : now, counter);
     if (!profile || ids.has(profile.id)) {
       counter.dropped += 1;
       continue;
@@ -343,8 +438,11 @@ export function validateAppData(input: unknown, now: Date): ValidationResult {
       schemaVersion: SCHEMA_VERSION,
       activeProfileId,
       profiles,
-      parent: validateParent(input.parent),
+      parent: validateParent(input.parent, counter),
     },
     dropped: counter.dropped,
+    damagedNotebookProfileIds: counter.damagedNotebookProfileIds,
+    damagedParentPin: counter.damagedParentPin,
+    damagedRetryState: counter.damagedRetryState,
   };
 }

@@ -1,6 +1,6 @@
 const { _electron: electron, chromium, expect } = require('@playwright/test');
-const { mkdtemp, rm } = require('node:fs/promises');
-const { spawn } = require('node:child_process');
+const { mkdtemp, readFile, rm, unlink, writeFile } = require('node:fs/promises');
+const { spawn, execFileSync } = require('node:child_process');
 const { createServer } = require('node:net');
 const { tmpdir } = require('node:os');
 const path = require('node:path');
@@ -62,6 +62,38 @@ async function launch(profile) {
     const session = await browser.newBrowserCDPSession();
     return {
       page,
+      async checkSecondLaunch() {
+        const command = `(Get-CimInstance Win32_Process -Filter 'ParentProcessId = ${child.pid}' | Where-Object { $_.Name -eq 'HeartTalk Town.exe' } | Select-Object -First 1 -ExpandProperty ExecutablePath)`;
+        const running = execFileSync(
+          'powershell.exe',
+          ['-NoProfile', '-NonInteractive', '-Command', command],
+          { encoding: 'utf8' },
+        ).trim();
+        if (!running || !path.isAbsolute(running))
+          throw new Error('Unable to locate the first portable instance.');
+        const marker = path.join(path.dirname(running), `hearttalk-test-${process.pid}.tmp`);
+        await writeFile(marker, 'first instance remains intact', { flag: 'wx' });
+        const second = spawn(executablePath, args, { stdio: 'ignore' });
+        try {
+          const result = await Promise.race([
+            new Promise((resolve, reject) => {
+              second.once('error', reject);
+              second.once('exit', (code) => resolve(code));
+            }),
+            delay(180_000, 'timeout', { ref: false }),
+          ]);
+          if (result === 'timeout') throw new Error('The second portable launch did not exit.');
+          if (result !== 0)
+            throw new Error(`The second portable launch failed with exit code ${result}.`);
+          expect(await readFile(marker, 'utf8')).toBe('first instance remains intact');
+          await expect(page.getByLabel('你的名字或昵称')).toBeVisible();
+        } finally {
+          if (second.exitCode === null && second.signalCode === null) second.kill();
+          await unlink(marker).catch((error) => {
+            if (error.code !== 'ENOENT') throw error;
+          });
+        }
+      },
       close: async () => {
         await session.send('Browser.close').catch((error) => {
           if (!/closed/i.test(error.message)) throw error;
@@ -84,6 +116,7 @@ async function run() {
     app = await launch(profile);
     const { page } = app;
     await expect(page).toHaveTitle('心语小镇 · HeartTalk Town');
+    await app.checkSecondLaunch?.();
     await page.getByLabel('你的名字或昵称').fill('桌面小雨');
     await page.getByRole('button', { name: '8 岁' }).click();
     await page.getByRole('button', { name: '进入小镇' }).click();

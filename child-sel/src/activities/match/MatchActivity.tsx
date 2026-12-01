@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { SpeakOptions } from '../../components/SpeakButton';
+import { EMOTIONS } from '../../content/emotions';
 import type { MatchActivity as Match } from '../../content/types';
 import { shuffle } from '../../lib/shuffle';
 import { ActivityPrompt, StatusLine } from '../common';
@@ -32,6 +34,15 @@ export function MatchActivity({ activity, onDone }: ActivityProps<Match>) {
     <>
       <ActivityPrompt text={activity.prompt} />
       <p className="activity-hint">先点左边一张，再点右边和它配对的一张。</p>
+      <div className="choice-row">
+        <SpeakOptions
+          label="听左边卡片"
+          options={activity.pairs.map(
+            ({ left }) => EMOTIONS.find(({ emoji }) => emoji === left)?.name ?? left,
+          )}
+        />
+        <SpeakOptions label="听右边卡片" options={rights.map(({ right }) => right)} />
+      </div>
       <div className="match-board">
         <ul className="match-column" aria-label="左边">
           {activity.pairs.map((pair) => (

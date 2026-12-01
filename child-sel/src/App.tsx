@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { BrowserSeat } from './app/BrowserSeat';
-import { Layout, useThemeSync, NOTICE_TEXT } from './app/Layout';
+import { Layout, useThemeSync, NOTICE_TEXT, dismissFor } from './app/Layout';
 import { useRoute, type Route } from './app/router';
 import { SpeechProvider } from './app/speech';
 import { AppStoreProvider, useAppStore } from './app/store';
@@ -72,7 +72,9 @@ function Shell() {
   if (!profile && !open) {
     return (
       <div className="app-frame">
-        {notice && <Notice message={NOTICE_TEXT[notice]} onDismiss={dismissNotice} />}
+        {notice && (
+          <Notice message={NOTICE_TEXT[notice]} onDismiss={dismissFor(notice, dismissNotice)} />
+        )}
         <main id="main" className="app-main">
           <WelcomePage />
         </main>

@@ -3,23 +3,31 @@ import { emotionById } from '../content/emotions';
 import { toolById } from '../content/tools';
 import type { AreaId, Mission, Quadrant } from '../content/types';
 import { CONTEXT_IDS, type CheckIn, type Profile, type ToolUse } from './schema';
-import { dayKey, isWithinDays, lastDayKeys, startOfWeek } from './time';
+import {
+  addDays,
+  dayKey,
+  isWithinDays,
+  lastDayKeys,
+  latestCompletionTime,
+  startOfDay,
+  startOfWeek,
+} from './time';
 
 function areaCounts(profile: Profile, missions: Mission[], since = -Infinity, until = Infinity) {
   const counts: Record<AreaId, number> = { self: 0, manage: 0, others: 0, relate: 0, decide: 0 };
   for (const { id, area } of missions) {
     const progress = profile.progress[id];
     if (!progress?.timesCompleted) continue;
-    const at = Date.parse(progress.completedAt ?? '');
+    const at = latestCompletionTime(progress, until);
+    if (at === undefined) continue;
     if (since !== -Infinity && !(at >= since && at <= until)) continue;
     counts[area]++;
   }
   return counts;
 }
 
-export function weekSummary(profile: Profile, missions: Mission[], now: Date) {
+function summarySince(profile: Profile, missions: Mission[], now: Date, start: number) {
   const end = now.getTime();
-  const start = startOfWeek(now).getTime();
   const checkinDays = new Set(
     profile.checkins
       .filter(({ at }) => {
@@ -40,6 +48,13 @@ export function weekSummary(profile: Profile, missions: Mission[], now: Date) {
   };
 }
 
+export function weekSummary(profile: Profile, missions: Mission[], now: Date) {
+  return summarySince(profile, missions, now, startOfWeek(now).getTime());
+}
+
+export function monthSummary(profile: Profile, missions: Mission[], now: Date) {
+  return summarySince(profile, missions, now, addDays(startOfDay(now), -29).getTime());
+}
 function recent(entries: CheckIn[], days: number, now: Date) {
   return entries.filter(({ at }) => isWithinDays(at, days, now));
 }
@@ -94,8 +109,13 @@ export function helpfulTools(uses: ToolUse[]) {
     .slice(0, 3);
 }
 
-export function leastPractisedAreas(profile: Profile, missions: Mission[]): AreaId[] {
-  const counts = areaCounts(profile, missions);
+export function leastPractisedAreas(profile: Profile, missions: Mission[], now: Date): AreaId[] {
+  const counts = areaCounts(
+    profile,
+    missions,
+    addDays(startOfDay(now), -29).getTime(),
+    now.getTime(),
+  );
   const min = Math.min(...Object.values(counts));
   return AREAS.filter(({ id }) => counts[id] === min).map(({ id }) => id);
 }

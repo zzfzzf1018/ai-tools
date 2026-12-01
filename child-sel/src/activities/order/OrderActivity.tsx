@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { SpeakOptions } from '../../components/SpeakButton';
 import type { OrderActivity as Order } from '../../content/types';
 import { shuffle } from '../../lib/shuffle';
 import { ActivityPrompt, StatusLine } from '../common';
@@ -26,6 +27,10 @@ export function OrderActivity({ activity, onDone }: ActivityProps<Order>) {
     <>
       <ActivityPrompt text={activity.prompt} />
       <p className="activity-hint">按顺序一步一步点。</p>
+      <SpeakOptions
+        label="听还没排的步骤"
+        options={pool.filter((step) => !placed.includes(step.id)).map(({ text }) => text)}
+      />
       <ol className="order-sequence" aria-label="排好的顺序">
         {placed.map((id, index) => (
           <li key={id} className="order-step">

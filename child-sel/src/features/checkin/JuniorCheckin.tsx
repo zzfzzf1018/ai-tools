@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAppStore } from '../../app/store';
 import { Guide } from '../../components/Guide';
+import { SpeakButton, SpeakOptions } from '../../components/SpeakButton';
 import { juniorEmotions } from '../../content/emotions';
 import { BODY_PART_IDS, BODY_PART_LABELS, type BodyPartId, type ContextId } from '../../lib/schema';
 import { ContextPicker, ToolSuggestions, useCheckinSaver } from './shared';
@@ -37,6 +38,7 @@ export function JuniorCheckin() {
       {step === 'face' && (
         <>
           <Guide band="junior" text="现在心里是什么样子？点一个最像的。" />
+          <SpeakOptions label="听心情选项" options={emotions.map(({ name }) => name)} />
           <div className="face-grid" role="group" aria-label="选一个心情">
             {emotions.map((entry) => (
               <button
@@ -62,6 +64,11 @@ export function JuniorCheckin() {
       {step === 'size' && picked && (
         <>
           <p className="checkin-question">{`${picked.emoji} ${picked.name}有多大？`}</p>
+          <SpeakButton label="听问题" items={[{ text: `${picked.name}有多大？` }]} />
+          <SpeakOptions
+            label="听强度选项"
+            options={JUNIOR_SIZES.map(({ label, hint }) => `${label}：${hint}`)}
+          />
           <div className="size-row">
             {JUNIOR_SIZES.map((size) => (
               <button
@@ -85,6 +92,11 @@ export function JuniorCheckin() {
       {step === 'body' && (
         <>
           <p className="checkin-question">身体哪里有感觉？也可以跳过。</p>
+          <SpeakButton label="听问题" items={[{ text: '身体哪里有感觉？也可以跳过。' }]} />
+          <SpeakOptions
+            label="听身体部位选项"
+            options={BODY_PART_IDS.map((part) => BODY_PART_LABELS[part])}
+          />
           <div className="choice-row">
             {BODY_PART_IDS.map((part) => (
               <button
@@ -123,6 +135,10 @@ export function JuniorCheckin() {
       {step === 'context' && (
         <>
           <p className="checkin-question">和什么有关？可以选好几个，也可以跳过。</p>
+          <SpeakButton
+            label="听问题"
+            items={[{ text: '和什么有关？可以选好几个，也可以跳过。' }]}
+          />
           <ContextPicker value={contexts} onChange={setContexts} />
           <div className="choice-row">
             <button type="button" className="btn btn-primary" onClick={() => setStep('tools')}>

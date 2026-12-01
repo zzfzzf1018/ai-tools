@@ -15,6 +15,22 @@ function checkin(index: number, at: string): CheckIn {
 }
 
 describe('validateAppData', () => {
+  it('preserves the latest completion when loading existing progress', () => {
+    const data = dataWithProfile();
+    data.profiles[0].progress['J-self-1'] = {
+      timesCompleted: 2,
+      completedAt: '2026-11-01T00:00:00.000Z',
+      lastCompletedAt: '2026-11-29T00:00:00.000Z',
+    };
+    const result = validateAppData(data, NOW);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value.profiles[0].progress['J-self-1']).toEqual(
+        data.profiles[0].progress['J-self-1'],
+      );
+    }
+  });
+
   it('accepts fresh data with one profile', () => {
     const result = validateAppData(dataWithProfile(), NOW);
     expect(result.ok).toBe(true);

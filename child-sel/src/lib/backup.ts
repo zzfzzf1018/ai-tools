@@ -9,7 +9,7 @@ function withoutNotebook({ notes, notebookLock, ...rest }: Profile) {
 }
 
 export function exportBackup(data: AppData, appVersion: string, now: Date): string {
-  return JSON.stringify({
+  const envelope = {
     app: 'hearttalk-town',
     appVersion,
     schemaVersion: SCHEMA_VERSION,
@@ -18,6 +18,31 @@ export function exportBackup(data: AppData, appVersion: string, now: Date): stri
       schemaVersion: SCHEMA_VERSION,
       activeProfileId: data.activeProfileId,
       profiles: data.profiles.map(withoutNotebook),
+    },
+  };
+  const plain = JSON.stringify(envelope);
+  if (new TextEncoder().encode(plain).byteLength <= LIMITS.importBytes) return plain;
+  return JSON.stringify({
+    ...envelope,
+    encoding: 'compact-v1',
+    data: {
+      ...envelope.data,
+      profiles: envelope.data.profiles.map(({ checkins, toolUses, ...profile }) => ({
+        ...profile,
+        checkins: checkins.map((entry) => [
+          entry.id,
+          entry.at,
+          entry.emotionIds,
+          entry.intensity,
+          entry.contexts,
+          ...(entry.bodyParts === undefined ? [] : [entry.bodyParts]),
+        ]),
+        toolUses: toolUses.map((entry) => [
+          entry.toolId,
+          entry.at,
+          ...(entry.after === undefined ? [] : [entry.after]),
+        ]),
+      })),
     },
   });
 }
@@ -28,6 +53,34 @@ type BackupResult =
 
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function unpackProfile(value: unknown): unknown {
+  if (!record(value)) return value;
+  return {
+    ...value,
+    checkins: Array.isArray(value.checkins)
+      ? value.checkins.map((row: unknown) =>
+          Array.isArray(row) && (row.length === 5 || row.length === 6)
+            ? {
+                id: row[0],
+                at: row[1],
+                emotionIds: row[2],
+                intensity: row[3],
+                contexts: row[4],
+                ...(row.length === 6 ? { bodyParts: row[5] } : {}),
+              }
+            : row,
+        )
+      : value.checkins,
+    toolUses: Array.isArray(value.toolUses)
+      ? value.toolUses.map((row: unknown) =>
+          Array.isArray(row) && (row.length === 2 || row.length === 3)
+            ? { toolId: row[0], at: row[1], ...(row.length === 3 ? { after: row[2] } : {}) }
+            : row,
+        )
+      : value.toolUses,
+  };
 }
 
 export function parseBackup(text: string, byteLength: number, now: Date): BackupResult {
@@ -46,6 +99,9 @@ export function parseBackup(text: string, byteLength: number, now: Date): Backup
   }
   if (!record(envelope) || envelope.app !== 'hearttalk-town')
     return { ok: false, error: 'wrong-app' };
+  if (envelope.encoding !== undefined && envelope.encoding !== 'compact-v1') {
+    return { ok: false, error: 'invalid' };
+  }
   const raw = envelope.data;
   if (
     envelope.schemaVersion !== SCHEMA_VERSION ||
@@ -57,11 +113,12 @@ export function parseBackup(text: string, byteLength: number, now: Date): Backup
   const clean = {
     schemaVersion: raw.schemaVersion,
     activeProfileId: raw.activeProfileId,
-    profiles: raw.profiles.map((profile: unknown) =>
-      record(profile) ? { ...profile, notes: [], notebookLock: undefined } : profile,
-    ),
+    profiles: raw.profiles.map((entry: unknown) => {
+      const profile = envelope.encoding === 'compact-v1' ? unpackProfile(entry) : entry;
+      return record(profile) ? { ...profile, notes: [], notebookLock: undefined } : profile;
+    }),
   };
-  const result = validateAppData(clean, now);
+  const result = validateAppData(clean, now, { preserveFutureDates: true });
   if (!result.ok || (raw.profiles.length > 0 && result.value.profiles.length === 0))
     return { ok: false, error: 'invalid' };
   return { ok: true, data: result.value, dropped: result.dropped };

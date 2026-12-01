@@ -1,6 +1,7 @@
 import type { AreaId, Mission } from '../content/types';
 import { CONTEXT_LABELS, type Profile } from './schema';
 import { topContexts } from './stats';
+import { latestCompletionTime } from './time';
 
 const AREA_QUESTIONS: Record<AreaId, string> = {
   self: '最近有什么心情是你以前没发现的？',
@@ -18,7 +19,7 @@ export function conversationStarters(
   const latest = missions
     .map((mission) => ({
       mission,
-      at: Date.parse(profile.progress[mission.id]?.completedAt ?? ''),
+      at: latestCompletionTime(profile.progress[mission.id], now.getTime()) ?? NaN,
     }))
     .filter(({ at }) => at <= now.getTime())
     .sort((a, b) => b.at - a.at)[0];

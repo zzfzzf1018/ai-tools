@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useSpeech } from '../../app/speech';
-import { SPEECH_UNAVAILABLE_HINT } from '../../components/SpeakButton';
+import { SPEECH_UNAVAILABLE_HINT, SpeakOptions } from '../../components/SpeakButton';
 import type { BuilderActivity as Builder } from '../../content/types';
 import { LIMITS } from '../../lib/schema';
 import { ActivityPrompt, FeedbackCard } from '../common';
@@ -28,6 +28,7 @@ export function BuilderActivity({ activity, onDone, onEvent }: ActivityProps<Bui
         {activity.slots.map((slot) => (
           <fieldset key={slot.id} className="builder-slot">
             <legend className="builder-lead">{slot.lead}</legend>
+            <SpeakOptions label={`听「${slot.lead}」的选项`} options={slot.chips} />
             <div className="choice-row">
               {slot.chips.map((chip) => (
                 <button

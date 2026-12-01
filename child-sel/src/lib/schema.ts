@@ -77,6 +77,7 @@ export interface ProfileSettings {
 
 export interface MissionProgress {
   completedAt?: string;
+  lastCompletedAt?: string;
   timesCompleted: number;
   resumeStep?: number;
   rating?: 1 | 2 | 3;

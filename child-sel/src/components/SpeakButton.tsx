@@ -20,3 +20,19 @@ export function SpeakButton({ items, label = '朗读' }: { items: SpeakItem[]; l
     </button>
   );
 }
+
+export function SpeakOptions({
+  options,
+  label = '听选项',
+}: {
+  options: readonly string[];
+  label?: string;
+}) {
+  if (!options.length) return null;
+  return (
+    <SpeakButton
+      label={label}
+      items={options.map((text, index) => ({ text: `第 ${index + 1} 项。${text}` }))}
+    />
+  );
+}

@@ -7,6 +7,16 @@ export const PIN_RESET_PHRASE = '我是家长，我要重设密码';
 const ITERATIONS = 100_000;
 const SALT_BYTES = 16;
 
+// Canonical base64 for a 32-byte PBKDF2 hash and a 16-byte salt.
+export function isValidSecretEncoding(hash: unknown, salt: unknown): boolean {
+  return (
+    typeof hash === 'string' &&
+    /^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$/.test(hash) &&
+    typeof salt === 'string' &&
+    /^[A-Za-z0-9+/]{21}[AQgw]==$/.test(salt)
+  );
+}
+
 function toBase64(bytes: Uint8Array): string {
   let binary = '';
   for (const byte of bytes) binary += String.fromCharCode(byte);

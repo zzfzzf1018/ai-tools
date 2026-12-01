@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAppStore } from '../../app/store';
+import { useRecoveryDelay } from '../../app/useRecoveryDelay';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { newId } from '../../lib/ids';
 import { LIMITS, type Profile } from '../../lib/schema';
 import { hashSecret, isValidPin, lockRemainingSeconds, verifySecret } from '../../lib/secret';
 
 export function Notebook({ profile }: { profile: Profile }) {
-  const { dispatch, now } = useAppStore();
+  const { dispatch, now, damagedNotebookProfileIds } = useAppStore();
+  const recoveryDelay = useRecoveryDelay();
   const lock = profile.notebookLock;
   const [unlocked, setUnlocked] = useState(false);
+  const [readOnly, setReadOnly] = useState(false);
   const [setting, setSetting] = useState(false);
   const [code, setCode] = useState('');
   const [repeat, setRepeat] = useState('');
@@ -45,6 +48,7 @@ export function Notebook({ profile }: { profile: Profile }) {
       return;
     }
     if (!setting && (!lock || lockRemainingSeconds(lock, now().getTime()))) return;
+    if (!setting && !recoveryDelay.allow()) return;
     if (!globalThis.crypto?.subtle) {
       setMessage('这个页面不能使用密码功能。请使用 HTTPS 或 Windows 版。');
       return;
@@ -56,7 +60,10 @@ export function Notebook({ profile }: { profile: Profile }) {
       if (setting) {
         const secret = await hashSecret(code);
         if (!active.current) return;
-        dispatch({ type: 'notebook/lock', lock: { ...secret, failedAttempts: 0 } });
+        if (!dispatch({ type: 'notebook/lock', lock: { ...secret, failedAttempts: 0 } })) {
+          setMessage('无法保存密码。请检查设备存储空间和权限后重试。');
+          return;
+        }
         setSetting(false);
         setUnlocked(true);
         setMessage('小本子密码已设置。');
@@ -64,15 +71,22 @@ export function Notebook({ profile }: { profile: Profile }) {
         const valid = await verifySecret(code, lock.hash, lock.salt);
         if (!active.current) return;
         if (valid) {
-          dispatch({
-            type: 'notebook/lock',
-            lock: { hash: lock.hash, salt: lock.salt, failedAttempts: 0 },
-          });
+          if (
+            !dispatch({
+              type: 'notebook/lock',
+              lock: { hash: lock.hash, salt: lock.salt, failedAttempts: 0 },
+            })
+          ) {
+            setUnlocked(true);
+            setReadOnly(true);
+            setMessage('密码正确，但设备无法保存密码状态。可查看并复制笔记；修改暂时不可用。');
+            return;
+          }
           setUnlocked(true);
         } else {
           const current = now().getTime();
           setClock(current);
-          dispatch({ type: 'notebook/failure', now: current });
+          if (!dispatch({ type: 'notebook/failure', now: current })) recoveryDelay.defer();
           setMessage('密码不对，再试一次。');
         }
       }
@@ -87,6 +101,10 @@ export function Notebook({ profile }: { profile: Profile }) {
       }
       inFlight.current = false;
     }
+  }
+
+  if (damagedNotebookProfileIds.includes(profile.id)) {
+    return <p role="status">小本子暂时无法打开。原始资料仍在，请联系维护者恢复。</p>;
   }
 
   return (
@@ -127,7 +145,11 @@ export function Notebook({ profile }: { profile: Profile }) {
             </label>
           )}
           <div className="choice-row">
-            <button type="submit" className="btn btn-primary" disabled={busy || remaining > 0}>
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={busy || remaining > 0 || recoveryDelay.remaining > 0}
+            >
               {setting ? '保存密码' : '打开小本子'}
             </button>
             {setting ? (
@@ -158,6 +180,9 @@ export function Notebook({ profile }: { profile: Profile }) {
         </form>
       )}
       {locked && remaining > 0 && <p role="status">请 {remaining} 秒后再试</p>}
+      {locked && recoveryDelay.remaining > 0 && (
+        <p role="status">设备无法保存尝试次数，为保护资料请 {recoveryDelay.remaining} 秒后再试。</p>
+      )}
       {!locked && !setting && (
         <>
           {!lock && (
@@ -172,34 +197,44 @@ export function Notebook({ profile }: { profile: Profile }) {
               给小本子设密码
             </button>
           )}
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (!draft.trim()) {
-                setMessage('写点什么再保存吧');
-                return;
-              }
-              dispatch({
-                type: 'note/add',
-                note: { id: newId('n'), at: now().toISOString(), text: draft },
-              });
-              setDraft('');
-              setMessage('已存进小本子。');
-            }}
-          >
-            <label className="field">
-              <span className="field-label">写一句心里话</span>
-              <textarea
-                value={draft}
-                onChange={(event) =>
-                  setDraft(Array.from(event.target.value).slice(0, LIMITS.noteChars).join(''))
+          {!readOnly && (
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (!draft.trim()) {
+                  setMessage('写点什么再保存吧');
+                  return;
                 }
-              />
-            </label>
-            <button type="submit" className="btn btn-primary">
-              保存笔记
-            </button>
-          </form>
+                if (profile.notes.length >= LIMITS.notes) {
+                  setMessage('小本子已经写满。请先删除不需要的笔记，再保存新笔记。');
+                  return;
+                }
+                const saved = dispatch({
+                  type: 'note/add',
+                  note: { id: newId('n'), at: now().toISOString(), text: draft },
+                });
+                setDraft('');
+                setMessage(
+                  saved
+                    ? '已存进小本子。'
+                    : '笔记暂时只在当前窗口，关闭后会丢失。请检查设备存储空间和权限。',
+                );
+              }}
+            >
+              <label className="field">
+                <span className="field-label">写一句心里话</span>
+                <textarea
+                  value={draft}
+                  onChange={(event) =>
+                    setDraft(Array.from(event.target.value).slice(0, LIMITS.noteChars).join(''))
+                  }
+                />
+              </label>
+              <button type="submit" className="btn btn-primary">
+                保存笔记
+              </button>
+            </form>
+          )}
           <ul className="room-list">
             {profile.notes
               .slice()
@@ -207,13 +242,19 @@ export function Notebook({ profile }: { profile: Profile }) {
               .map((note) => (
                 <li className="skill-card notebook-entry" key={note.id}>
                   <p>{note.text}</p>
-                  <button
-                    type="button"
-                    className="btn btn-quiet"
-                    onClick={() => dispatch({ type: 'note/delete', id: note.id })}
-                  >
-                    删除这条笔记
-                  </button>
+                  {!readOnly && (
+                    <button
+                      type="button"
+                      className="btn btn-quiet"
+                      onClick={() => {
+                        if (!dispatch({ type: 'note/delete', id: note.id })) {
+                          setMessage('无法删除笔记，请检查设备存储空间和权限。');
+                        }
+                      }}
+                    >
+                      删除这条笔记
+                    </button>
+                  )}
                 </li>
               ))}
           </ul>
@@ -233,9 +274,9 @@ export function Notebook({ profile }: { profile: Profile }) {
         onConfirm={() => {
           if (reset === 1) setReset(2);
           else {
-            dispatch({ type: 'notebook/clear' });
-            setCode('');
-            setMessage('小本子已清空。');
+            const cleared = dispatch({ type: 'notebook/clear' });
+            if (cleared) setCode('');
+            setMessage(cleared ? '小本子已清空。' : '无法清空小本子，请检查设备存储空间和权限。');
             setReset(0);
           }
         }}

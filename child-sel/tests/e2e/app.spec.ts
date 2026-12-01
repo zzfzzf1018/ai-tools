@@ -1,4 +1,5 @@
 import { resolve } from 'node:path';
+import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -8,8 +9,9 @@ async function createChild(page: Page, age = 8) {
   await page.getByRole('button', { name: '进入小镇' }).click();
 }
 
-async function checkIn(page: Page) {
+async function checkIn(page: Page, withoutSpeech = false) {
   await page.getByRole('link', { name: '记一记心情' }).click();
+  if (withoutSpeech) await expect(page.getByRole('button', { name: '听心情选项' })).toBeDisabled();
   await page.getByRole('button', { name: '难过', exact: true }).click();
   await page.getByRole('button', { name: /^大：/ }).click();
   await page.getByRole('button', { name: '跳过' }).click();
@@ -82,7 +84,31 @@ test('a parent PIN does not expose a child notebook, and leaving locks the paren
   await page.getByRole('button', { name: '保存密码' }).click();
   await expect(page.getByRole('heading', { name: '本周概览' })).toBeVisible();
   await expect(page.getByText('英文课上有一个秘密。')).toHaveCount(0);
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: '导出备份' }).click(),
+  ]);
+  const file = await download.path();
+  expect(file).toBeTruthy();
+  if (!file) throw new Error('Backup download is unavailable.');
+  const backup = await readFile(file, 'utf8');
+  expect(backup).not.toContain('英文课上有一个秘密。');
+  expect(backup).not.toMatch(/notebookLock|pinHash|pinSalt/);
+  const picker = page.getByLabel('选择备份文件');
+  await picker.setInputFiles(file);
+  await page
+    .getByRole('dialog', { name: '恢复备份' })
+    .getByRole('button', { name: '取消' })
+    .click();
+  await picker.setInputFiles(file);
+  await page
+    .getByRole('dialog', { name: '恢复备份' })
+    .getByRole('button', { name: '替换档案' })
+    .click();
+  await expect(page.getByText('已恢复备份。')).toBeVisible();
   await page.getByRole('link', { name: '回到小镇' }).click();
+  await page.getByRole('link', { name: '我的小本子' }).click();
+  await expect(page.getByText('英文课上有一个秘密。')).toBeVisible();
   await page.getByRole('link', { name: '家长', exact: true }).click();
   await expect(page.getByLabel('请输入家长密码')).toBeVisible();
 });
@@ -94,7 +120,7 @@ test('the standalone HTML runs from disk with no network or speech', async ({ pa
   );
   await page.goto(pathToFileURL(resolve('dist-single', 'index.html')).href);
   await createChild(page);
-  await checkIn(page);
+  await checkIn(page, true);
 });
 
 test('high font scale with a narrow viewport does not cause horizontal overflow', async ({

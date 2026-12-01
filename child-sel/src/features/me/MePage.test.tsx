@@ -94,7 +94,11 @@ describe('my room', () => {
       storage: seededStorage([
         makeProfile({
           age: 11,
-          notebookLock: { hash: 'YWJjZA==', salt: 'ZWZnaA==', failedAttempts: 0 },
+          notebookLock: {
+            hash: `${'A'.repeat(43)}=`,
+            salt: `${'A'.repeat(22)}==`,
+            failedAttempts: 0,
+          },
           notes: [{ id: 'n-1', at: TEST_NOW.toISOString(), text: '旧笔记' }],
         }),
       ]),
@@ -139,4 +143,21 @@ describe('my room', () => {
     ).toHaveTextContent('私密笔记');
     expect(screen.getByText(/共用电脑上/)).toBeInTheDocument();
   });
+
+  it('does not silently replace an older note when the notebook is full', async () => {
+    const notes = Array.from({ length: 500 }, (_, index) => ({
+      id: `note-${index}`,
+      at: TEST_NOW.toISOString(),
+      text: `原来的笔记 ${index}`,
+    }));
+    const { storage } = renderWithStore(<MePage tab="notebook" />, {
+      storage: seededStorage([makeProfile({ age: 11, notes })]),
+    });
+    const textbox = screen.getByRole('textbox');
+    fireEvent.change(textbox, { target: { value: '新的笔记' } });
+    await userEvent.click(screen.getByRole('button', { name: '保存笔记' }));
+    expect(screen.getByRole('status')).toHaveTextContent('小本子已经写满');
+    expect(textbox).toHaveValue('新的笔记');
+    expect(storedData(storage).profiles[0].notes).toEqual(notes);
+  }, 15_000);
 });

@@ -59,6 +59,7 @@ describe('reducer', () => {
     expect(profile?.progress['S-self-1']).toEqual({
       timesCompleted: 2,
       completedAt: '2026-11-30T09:00:00.000Z',
+      lastCompletedAt: '2026-11-30T09:30:00.000Z',
     });
     expect(profile?.collection).toEqual(['card-S-self-1']);
   });

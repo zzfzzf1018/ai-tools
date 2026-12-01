@@ -2,6 +2,8 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import type { ChoiceActivity } from '../../content/types';
+import { createSpeech } from '../../lib/speech';
+import { chineseSynth, speechEnv } from '../../test/fakeSpeech';
 import { choiceActivity } from '../../test/fixtures';
 import { renderActivity } from '../../test/renderActivity';
 import { choiceDone } from './logic';
@@ -15,6 +17,17 @@ describe('choiceDone', () => {
 });
 
 describe('ChoiceActivity', () => {
+  it('lets a child listen to the answer choices without selecting them', async () => {
+    const activity = choiceActivity('c-1');
+    const synth = chineseSynth();
+    const { onDone } = renderActivity(activity, { speech: createSpeech(speechEnv(synth)) });
+    await userEvent.click(screen.getByRole('button', { name: '听选项' }));
+    expect(synth.spoken[0].text).toContain(activity.options[0].text);
+    synth.finishCurrent();
+    expect(synth.spoken[1].text).toContain(activity.options[1].text);
+    expect(onDone).not.toHaveBeenCalled();
+  });
+
   it('shows the feedback of an unhelpful option without finishing', async () => {
     const { onDone } = renderActivity(choiceActivity('c-1'));
     await userEvent.click(screen.getByRole('button', { name: '马上大声喊' }));

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { SpeakOptions } from '../../components/SpeakButton';
 import type { ThoughtActivity as Thought, TrapId } from '../../content/types';
 import { ActivityPrompt, FeedbackCard } from '../common';
 import type { ActivityProps } from '../types';
@@ -30,6 +31,12 @@ export function ThoughtActivity({ activity, onDone }: ActivityProps<Thought>) {
       {step === 'trap' && (
         <section className="thought-step" aria-label="思维陷阱">
           <p className="thought-question">这个想法掉进了哪种思维陷阱？可以选好几个。</p>
+          <SpeakOptions
+            label="听思维陷阱选项"
+            options={activity.trapChoices.map(
+              (trap) => `${TRAP_LABELS[trap].name}。${TRAP_LABELS[trap].explain}`,
+            )}
+          />
           <div className="option-list">
             {activity.trapChoices.map((trap) => (
               <button
@@ -82,6 +89,7 @@ export function ThoughtActivity({ activity, onDone }: ActivityProps<Thought>) {
       {step === 'balanced' && (
         <section className="thought-step" aria-label="换一个想法">
           <p className="thought-question">换一个更接近事实、也更照顾自己的想法：</p>
+          <SpeakOptions label="听想法选项" options={activity.balanced.map(({ text }) => text)} />
           <div className="option-list">
             {activity.balanced.map((option) => (
               <button

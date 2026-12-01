@@ -1,6 +1,8 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import { createSpeech } from '../../lib/speech';
+import { chineseSynth, speechEnv } from '../../test/fakeSpeech';
 import { matchActivity } from '../../test/fixtures';
 import { renderActivity } from '../../test/renderActivity';
 import { isPair, matchDone } from './logic';
@@ -16,6 +18,16 @@ describe('match logic', () => {
 });
 
 describe('MatchActivity', () => {
+  it('describes emoji cards aloud without making a selection', async () => {
+    const synth = chineseSynth();
+    const { onDone } = renderActivity(matchActivity('m-1'), {
+      speech: createSpeech(speechEnv(synth)),
+    });
+    await userEvent.click(screen.getByRole('button', { name: '听左边卡片' }));
+    expect(synth.spoken[0].text).toContain('开心');
+    expect(onDone).not.toHaveBeenCalled();
+  });
+
   it('pairs a left card with its right card and finishes after all pairs', async () => {
     const { onDone } = renderActivity(matchActivity('m-1'));
     for (const [left, right] of [
