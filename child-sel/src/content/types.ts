@@ -248,7 +248,7 @@ export interface Mission {
   intro: Line[];
   teach: { idea: string; points: string[] };
   practices: Activity[];
-  apply: { challenge: string };
+  apply: { challenge: string; linkHelp?: boolean };
   reward: MissionReward;
   parentTip: string;
 }

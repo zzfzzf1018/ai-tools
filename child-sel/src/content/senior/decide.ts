@@ -118,7 +118,10 @@ export const missions: Mission[] = [
         ],
       },
     ],
-    apply: { challenge: '如果你看到有人一直被欺负，记得告诉信任的大人，也可以去求助站看看。' },
+    apply: {
+      challenge: '如果你看到有人一直被欺负，记得告诉信任的大人，也可以去求助站看看。',
+      linkHelp: true,
+    },
     reward: {
       id: 'card-S-decide-1',
       title: '勇敢站出来',
@@ -254,6 +257,7 @@ export const missions: Mission[] = [
     apply: {
       challenge:
         '和家人约定：网上有人让你保密、要照片或要见面，第一时间告诉家人，也可以去求助站看看。',
+      linkHelp: true,
     },
     reward: {
       id: 'card-S-decide-2',
@@ -471,7 +475,10 @@ export const missions: Mission[] = [
         ],
       },
     ],
-    apply: { challenge: '想一想：遇到坏秘密时，你会告诉哪位信任的大人？把他加到求助站里。' },
+    apply: {
+      challenge: '想一想：遇到坏秘密时，你会告诉哪位信任的大人？把他加到求助站里。',
+      linkHelp: true,
+    },
     reward: {
       id: 'card-S-decide-4',
       title: '坏秘密要说',

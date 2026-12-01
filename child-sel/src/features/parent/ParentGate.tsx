@@ -36,11 +36,18 @@ export function ParentGate({
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
+  const active = useRef(false);
   const waitUntil = stage === 'waiting' ? start + PIN_RESET_WAIT_MS : parent.lockedUntil;
   const waiting =
     stage === 'waiting' ? Math.max(0, Math.ceil((start + PIN_RESET_WAIT_MS - clock) / 1000)) : 0;
   const remaining = lockRemainingSeconds(parent, clock);
   const setting = !hasPin || stage === 'new';
+  useEffect(() => {
+    active.current = true;
+    return () => {
+      active.current = false;
+    };
+  }, []);
   useEffect(() => {
     if (!waitUntil) return;
     const timer = window.setInterval(() => {
@@ -67,30 +74,37 @@ export function ParentGate({
     setMessage('');
     try {
       if (setting) {
-        dispatch({ type: 'parent/pin', ...(await hashSecret(pin)) });
+        const secret = await hashSecret(pin);
+        if (!active.current) return;
+        dispatch({ type: 'parent/pin', ...secret });
         if (change) onChanged?.();
         else setUnlocked(true);
-      } else if (
-        parent.pinHash &&
-        parent.pinSalt &&
-        (await verifySecret(pin, parent.pinHash, parent.pinSalt))
-      ) {
-        dispatch({ type: 'parent/success' });
-        if (change) setStage('new');
-        else setUnlocked(true);
       } else {
-        const time = now().getTime();
-        setClock(time);
-        dispatch({ type: 'parent/failure', now: time });
-        setMessage('密码不对，再试一次。');
+        const valid =
+          parent.pinHash &&
+          parent.pinSalt &&
+          (await verifySecret(pin, parent.pinHash, parent.pinSalt));
+        if (!active.current) return;
+        if (valid) {
+          dispatch({ type: 'parent/success' });
+          if (change) setStage('new');
+          else setUnlocked(true);
+        } else {
+          const time = now().getTime();
+          setClock(time);
+          dispatch({ type: 'parent/failure', now: time });
+          setMessage('密码不对，再试一次。');
+        }
       }
     } catch (error) {
       console.error('Parent PIN operation failed.', error);
-      setMessage('密码操作失败，请重新尝试。');
+      if (active.current) setMessage('密码操作失败，请重新尝试。');
     } finally {
-      setPin('');
-      setRepeat('');
-      setBusy(false);
+      if (active.current) {
+        setPin('');
+        setRepeat('');
+        setBusy(false);
+      }
       pending.current = false;
     }
   }

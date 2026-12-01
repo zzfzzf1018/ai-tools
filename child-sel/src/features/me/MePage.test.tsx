@@ -2,6 +2,8 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { MISSIONS } from '../../content';
+import { hashSecret } from '../../lib/secret';
+import { STORAGE_KEY } from '../../lib/schema';
 import {
   TEST_NOW,
   makeProfile,
@@ -103,6 +105,31 @@ describe('my room', () => {
     await userEvent.click(screen.getByRole('button', { name: '清空小本子' }));
     expect(storedData(storage).profiles[0].notes).toHaveLength(0);
     expect(storedData(storage).profiles[0].notebookLock).toBeUndefined();
+  });
+
+  it('does not accept the parent PIN for a notebook and locks after five attempts', async () => {
+    const [notebook, parent] = await Promise.all([hashSecret('2468'), hashSecret('1357')]);
+    const storage = seededStorage([
+      makeProfile({
+        age: 11,
+        notebookLock: { ...notebook, failedAttempts: 0 },
+        notes: [{ id: 'secret', at: TEST_NOW.toISOString(), text: '不显示的笔记' }],
+      }),
+    ]);
+    const data = storedData(storage);
+    data.parent = { pinHash: parent.hash, pinSalt: parent.salt, failedAttempts: 0 };
+    storage.setItem(STORAGE_KEY, JSON.stringify(data));
+    renderWithStore(<MePage tab="notebook" />, { storage });
+    const open = screen.getByRole('button', { name: '打开小本子' });
+    const input = screen.getByLabelText('小本子密码');
+    for (let attempt = 1; attempt <= 5; attempt++) {
+      fireEvent.change(input, { target: { value: '1357' } });
+      await userEvent.click(open);
+      if (attempt < 5) await screen.findByText('密码不对，再试一次。');
+    }
+    expect(await screen.findByText('请 60 秒后再试')).toBeInTheDocument();
+    expect(open).toBeDisabled();
+    expect(screen.queryByText('不显示的笔记')).not.toBeInTheDocument();
   });
 
   it('distinguishes the parent area from access on a shared device', () => {

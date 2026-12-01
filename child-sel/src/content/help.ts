@@ -15,7 +15,7 @@ export const HELP: HelpContent = {
     { number: '12356', label: '全国心理援助热线', note: '心里非常难受、需要有人倾听的时候' },
     { number: '12355', label: '青少年服务台', note: '遇到烦恼、想找人咨询的时候' },
   ],
-  verifiedAt: '2026-11-30',
+  verifiedAt: '2026-12-01',
 };
 
 export const HOTLINE_NUMBERS: readonly string[] = HELP.emergency.map((entry) => entry.number);

@@ -12,6 +12,7 @@ vi.mock('../../content', async () => {
   const junior: Mission = {
     ...fixtures.validJuniorMission(),
     practices: [fixtures.scaleActivity('J-self-1-1'), fixtures.choiceActivity('J-self-1-2')],
+    apply: { challenge: '今天试着停一停。', linkHelp: true },
   };
   const senior = fixtures.validSeniorMission();
   return { getMission: (id: string) => [junior, senior].find((mission) => mission.id === id) };
@@ -39,6 +40,7 @@ describe('MissionPlayer', () => {
     await userEvent.click(screen.getByRole('button', { name: '先深呼吸一下' }));
     await userEvent.click(screen.getByRole('button', { name: '下一步' }));
     expect(screen.getByText('今天试着停一停。')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '去求助站' })).toHaveAttribute('href', '#/help');
     await userEvent.click(screen.getByRole('button', { name: '下一步' }));
     expect(screen.getByText('我会先停一停。')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: '有用' }));

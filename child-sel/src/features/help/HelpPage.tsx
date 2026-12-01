@@ -105,6 +105,7 @@ export function HelpPage() {
       <section className="help-section help-emergency" aria-labelledby="help-emergency">
         <h2 id="help-emergency">紧急情况</h2>
         <p>有人伤害你，或者你觉得不安全，马上告诉身边的大人。</p>
+        <p>下面的号码适用于中国大陆。在其他地方，可以请身边的大人帮你联系当地服务。</p>
         <ul className="emergency-list">
           {HELP.emergency.map((entry) => (
             <li key={entry.number}>

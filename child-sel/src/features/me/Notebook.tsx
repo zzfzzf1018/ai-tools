@@ -16,11 +16,18 @@ export function Notebook({ profile }: { profile: Profile }) {
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
+  const active = useRef(false);
   const [reset, setReset] = useState(0);
   const [clock, setClock] = useState(() => now().getTime());
   const locked = Boolean(lock) && !unlocked;
   const remaining = lock ? lockRemainingSeconds(lock, clock) : 0;
   const lockedUntil = lock?.lockedUntil;
+  useEffect(() => {
+    active.current = true;
+    return () => {
+      active.current = false;
+    };
+  }, []);
   useEffect(() => {
     if (!lockedUntil || !locked) return;
     const timer = window.setInterval(() => {
@@ -48,12 +55,15 @@ export function Notebook({ profile }: { profile: Profile }) {
     try {
       if (setting) {
         const secret = await hashSecret(code);
+        if (!active.current) return;
         dispatch({ type: 'notebook/lock', lock: { ...secret, failedAttempts: 0 } });
         setSetting(false);
         setUnlocked(true);
         setMessage('小本子密码已设置。');
       } else if (lock) {
-        if (await verifySecret(code, lock.hash, lock.salt)) {
+        const valid = await verifySecret(code, lock.hash, lock.salt);
+        if (!active.current) return;
+        if (valid) {
           dispatch({
             type: 'notebook/lock',
             lock: { hash: lock.hash, salt: lock.salt, failedAttempts: 0 },
@@ -68,11 +78,13 @@ export function Notebook({ profile }: { profile: Profile }) {
       }
     } catch (error) {
       console.error('Notebook lock could not be saved.', error);
-      setMessage('密码操作失败，请稍后重试。');
+      if (active.current) setMessage('密码操作失败，请稍后重试。');
     } finally {
-      setCode('');
-      setRepeat('');
-      setBusy(false);
+      if (active.current) {
+        setCode('');
+        setRepeat('');
+        setBusy(false);
+      }
       inFlight.current = false;
     }
   }

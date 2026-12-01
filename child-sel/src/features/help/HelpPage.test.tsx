@@ -13,7 +13,7 @@ describe('HelpPage', () => {
     for (const number of numbers) {
       expect(screen.getByText(number)).toBeInTheDocument();
     }
-    expect(screen.getByText('号码核对于 2026-11-30')).toBeInTheDocument();
+    expect(screen.getByText(`号码核对于 ${HELP.verifiedAt}`)).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /^听：/ })).toHaveLength(HELP.openers.length);
   });
 

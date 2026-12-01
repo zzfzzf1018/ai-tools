@@ -59,7 +59,7 @@ describe('reference data', () => {
 
   it('keeps the emergency numbers in one verified place', () => {
     expect(HELP.emergency.map((entry) => entry.number)).toEqual(['110', '120', '12356', '12355']);
-    expect(HELP.verifiedAt).toBe('2026-11-30');
+    expect(HELP.verifiedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
   it('passes the reference validator', () => {

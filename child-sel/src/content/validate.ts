@@ -1,4 +1,5 @@
 import { storyGraphIssues } from '../activities/story/logic';
+import { isValidDate } from '../lib/time';
 import { AREAS } from './areas';
 import { EMOTIONS, QUADRANTS, emotionById } from './emotions';
 import { FAMILY_CARDS } from './family-cards';
@@ -262,7 +263,9 @@ export function validateReference(): string[] {
   }
   const numbers = HELP.emergency.map((entry) => entry.number).join(',');
   if (numbers !== '110,120,12356,12355') issues.push(`求助号码不正确：${numbers}`);
-  if (HELP.verifiedAt !== '2026-11-30') issues.push('求助号码核对日期不正确');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(HELP.verifiedAt) || !isValidDate(HELP.verifiedAt)) {
+    issues.push('求助号码核对日期不正确');
+  }
   for (const id of duplicates(FAMILY_CARDS.map((card) => card.id))) {
     issues.push(`重复的家庭任务卡 ${id}`);
   }

@@ -173,6 +173,7 @@ export function Settings({ profile }: { profile: Profile }) {
           </div>
         </fieldset>
       )}
+      <a href="#/welcome">切换或新建档案</a>
       <a href="#/what-parents-see">家长能看到什么</a>
     </div>
   );

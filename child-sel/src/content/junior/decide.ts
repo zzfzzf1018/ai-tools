@@ -135,7 +135,7 @@ export const missions: Mission[] = [
         ],
       },
     ],
-    apply: { challenge: '和家人说说遇到危险找谁，也可以去求助站看看。' },
+    apply: { challenge: '和家人说说遇到危险找谁，也可以去求助站看看。', linkHelp: true },
     reward: { id: 'card-J-decide-2', title: '会求助', text: '危险时我会找大人。', emoji: '🚨' },
     parentTip: '告诉孩子：说出危险和伤害不是告状，大人一定会认真听。',
   },
@@ -204,7 +204,10 @@ export const missions: Mission[] = [
         ],
       },
     ],
-    apply: { challenge: '和家人一起看看：你的游戏账号安全吗？也可以去求助站看看。' },
+    apply: {
+      challenge: '和家人一起看看：你的游戏账号安全吗？也可以去求助站看看。',
+      linkHelp: true,
+    },
     reward: {
       id: 'card-J-decide-3',
       title: '网络小卫士',
@@ -307,7 +310,7 @@ export const missions: Mission[] = [
         ],
       },
     ],
-    apply: { challenge: '如果看到有人被欺负，记得找大人，也可以去求助站看看。' },
+    apply: { challenge: '如果看到有人被欺负，记得找大人，也可以去求助站看看。', linkHelp: true },
     reward: {
       id: 'card-J-decide-4',
       title: '勇敢小帮手',

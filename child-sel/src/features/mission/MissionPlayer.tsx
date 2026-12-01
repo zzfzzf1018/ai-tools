@@ -238,6 +238,11 @@ function Player({ mission, profile }: { mission: Mission; profile: Profile }) {
               items={[{ text: mission.apply.challenge, role: 'guide' }]}
               label="听挑战"
             />
+            {mission.apply.linkHelp && (
+              <a className="btn btn-secondary" href="#/help">
+                去求助站
+              </a>
+            )}
             {challengeActive ? (
               <p className="apply-status">已加入本周挑战</p>
             ) : (
