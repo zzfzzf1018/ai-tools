@@ -18,9 +18,13 @@ import { sanitizeShortText } from '../lib/validate';
 export type Action =
   | { type: 'profile/create'; profile: Profile }
   | { type: 'profile/select'; id: string | null }
-  | { type: 'profile/update'; patch: Partial<Pick<Profile, 'nickname' | 'avatar' | 'band'>> }
+  | {
+      type: 'profile/update';
+      profileId?: string;
+      patch: Partial<Pick<Profile, 'nickname' | 'avatar' | 'band'>>;
+    }
   | { type: 'profile/delete'; id: string }
-  | { type: 'settings/update'; patch: Partial<ProfileSettings> }
+  | { type: 'settings/update'; profileId?: string; patch: Partial<ProfileSettings> }
   | { type: 'mission/step'; missionId: string; step: number }
   | { type: 'mission/complete'; missionId: string; rewardId: string; at: string }
   | { type: 'mission/rate'; missionId: string; rating: 1 | 2 | 3 }
@@ -238,6 +242,18 @@ export function reducer(state: AppData, action: Action): AppData {
       return action.data;
     case 'data/clear':
       return createEmptyData();
+    case 'profile/update':
+    case 'settings/update': {
+      if (action.profileId === undefined)
+        return updateActive(state, (profile) => reduceProfile(profile, action));
+      if (!state.profiles.some(({ id }) => id === action.profileId)) return state;
+      return {
+        ...state,
+        profiles: state.profiles.map((profile) =>
+          profile.id === action.profileId ? reduceProfile(profile, action) : profile,
+        ),
+      };
+    }
     default:
       return updateActive(state, (profile) => reduceProfile(profile, action));
   }

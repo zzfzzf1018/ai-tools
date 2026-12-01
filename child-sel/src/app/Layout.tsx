@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Avatar } from '../components/Avatar';
+import { Dialog } from '../components/Dialog';
 import { Notice } from '../components/Notice';
 import { MODE_LABELS } from '../features/welcome/WelcomePage';
 import type { Profile } from '../lib/schema';
@@ -7,6 +8,7 @@ import { CalmSheet } from './CalmSheet';
 import { useRoute, type Route } from './router';
 import { useSpeech } from './speech';
 import { useAppStore, type StoreNotice } from './store';
+import { useBreakReminder } from './useBreakReminder';
 
 export const NOTICE_TEXT: Record<StoreNotice, string> = {
   'corrupt-recovered': '之前的记录读不出来，已经另存一份，现在从头开始。',
@@ -44,6 +46,24 @@ function useNavigationCount(): number {
 
 export function isChildRoute(route: Route): boolean {
   return route.name !== 'parent' && route.name !== 'what-parents-see';
+}
+
+function BreakReminder({
+  minutes,
+  suppressed,
+}: {
+  minutes: Profile['settings']['breakReminderMin'];
+  suppressed: boolean;
+}) {
+  const { show, dismiss } = useBreakReminder(minutes);
+  return (
+    <Dialog open={show && !suppressed} title="休息一下吧" onClose={dismiss}>
+      <p>站起来伸个懒腰，看看远处。</p>
+      <button type="button" className="btn btn-primary" onClick={dismiss}>
+        好的
+      </button>
+    </Dialog>
+  );
 }
 
 export function Layout({ children }: { children: ReactNode }) {
@@ -100,6 +120,13 @@ export function Layout({ children }: { children: ReactNode }) {
         </button>
       )}
       {showCalm && calmAt === navigation && <CalmSheet open onClose={() => setCalmAt(null)} />}
+      {showCalm && profile && (
+        <BreakReminder
+          key={`${profile.id}-${profile.settings.breakReminderMin}`}
+          minutes={profile.settings.breakReminderMin}
+          suppressed={calmAt === navigation}
+        />
+      )}
     </div>
   );
 }

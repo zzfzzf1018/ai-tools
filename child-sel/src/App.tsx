@@ -10,6 +10,8 @@ import { HelpPage } from './features/help/HelpPage';
 import { HomePage } from './features/home/HomePage';
 import { MissionPlayer } from './features/mission/MissionPlayer';
 import { MePage, WhatParentsSee } from './features/me/MePage';
+import { ParentGate } from './features/parent/ParentGate';
+import { ParentPage } from './features/parent/ParentPage';
 import { ToolsPage } from './features/tools/ToolsPage';
 import { WelcomePage } from './features/welcome/WelcomePage';
 
@@ -24,17 +26,6 @@ function NotFound() {
       <h1>没有找到这个地方</h1>
       <p>这条路走不通，回到小镇再看看吧。</p>
       <a className="btn btn-primary" href="#/home">
-        回到小镇
-      </a>
-    </section>
-  );
-}
-
-function Upcoming({ title }: { title: string }) {
-  return (
-    <section className="page page-narrow">
-      <h1>{title}</h1>
-      <a className="btn btn-secondary" href="#/home">
         回到小镇
       </a>
     </section>
@@ -60,7 +51,11 @@ function RoutedPage({ route }: { route: Route }) {
     case 'me':
       return <MePage tab={route.tab} />;
     case 'parent':
-      return <Upcoming title="家长区" />;
+      return (
+        <ParentGate>
+          <ParentPage />
+        </ParentGate>
+      );
     case 'what-parents-see':
       return <WhatParentsSee />;
     case 'not-found':

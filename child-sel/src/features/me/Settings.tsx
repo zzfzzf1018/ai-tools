@@ -26,7 +26,11 @@ export function Settings({ profile }: { profile: Profile }) {
             setMessage('先填一个昵称吧。');
             return;
           }
-          dispatch({ type: 'profile/update', patch: { nickname: name, avatar } });
+          dispatch({
+            type: 'profile/update',
+            profileId: profile.id,
+            patch: { nickname: name, avatar },
+          });
           setNickname(name);
           setMessage('已保存昵称和头像。');
         }}
@@ -75,7 +79,7 @@ export function Settings({ profile }: { profile: Profile }) {
         confirmLabel="切换模式"
         onCancel={() => setSwitchMode(false)}
         onConfirm={() => {
-          dispatch({ type: 'profile/update', patch: { band: nextBand } });
+          dispatch({ type: 'profile/update', profileId: profile.id, patch: { band: nextBand } });
           setSwitchMode(false);
         }}
       />
@@ -88,7 +92,9 @@ export function Settings({ profile }: { profile: Profile }) {
               type="button"
               className="chip"
               aria-pressed={settings.fontScale === fontScale}
-              onClick={() => dispatch({ type: 'settings/update', patch: { fontScale } })}
+              onClick={() =>
+                dispatch({ type: 'settings/update', profileId: profile.id, patch: { fontScale } })
+              }
             >
               {Math.round(fontScale * 100)}%
             </button>
@@ -100,7 +106,11 @@ export function Settings({ profile }: { profile: Profile }) {
           type="checkbox"
           checked={settings.reducedMotion}
           onChange={(event) =>
-            dispatch({ type: 'settings/update', patch: { reducedMotion: event.target.checked } })
+            dispatch({
+              type: 'settings/update',
+              profileId: profile.id,
+              patch: { reducedMotion: event.target.checked },
+            })
           }
         />
         减少动画
@@ -110,7 +120,11 @@ export function Settings({ profile }: { profile: Profile }) {
           type="checkbox"
           checked={settings.autoRead}
           onChange={(event) =>
-            dispatch({ type: 'settings/update', patch: { autoRead: event.target.checked } })
+            dispatch({
+              type: 'settings/update',
+              profileId: profile.id,
+              patch: { autoRead: event.target.checked },
+            })
           }
         />
         自动朗读
@@ -124,7 +138,11 @@ export function Settings({ profile }: { profile: Profile }) {
           step={0.1}
           value={settings.rate}
           onChange={(event) =>
-            dispatch({ type: 'settings/update', patch: { rate: Number(event.target.value) } })
+            dispatch({
+              type: 'settings/update',
+              profileId: profile.id,
+              patch: { rate: Number(event.target.value) },
+            })
           }
         />
       </label>
@@ -145,7 +163,9 @@ export function Settings({ profile }: { profile: Profile }) {
                 type="button"
                 className="chip"
                 aria-pressed={theme === settings.theme}
-                onClick={() => dispatch({ type: 'settings/update', patch: { theme } })}
+                onClick={() =>
+                  dispatch({ type: 'settings/update', profileId: profile.id, patch: { theme } })
+                }
               >
                 {theme === 'light' ? '浅色' : '深色'}
               </button>

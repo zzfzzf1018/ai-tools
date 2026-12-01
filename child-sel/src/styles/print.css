@@ -1,0 +1,41 @@
+@page family-a4 {
+  size: A4;
+  margin: 14mm;
+}
+
+@page family-a5 {
+  size: A5;
+  margin: 10mm;
+}
+
+@media print {
+  body[data-print] .app-header,
+  body[data-print] .notice,
+  body[data-print] .no-print,
+  body[data-print] .parent-page footer,
+  body[data-print] .parent-page .help-section:not(.print-section),
+  body[data-print] .print-section > h2,
+  body[data-print]:not([data-print='all']) .print-card:not([data-print-selected]) {
+    display: none;
+  }
+
+  body[data-print] .app-main,
+  body[data-print] .print-section,
+  body[data-print] .print-cards {
+    display: block;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  body[data-print] .print-card {
+    page: family-a4;
+    color: #000;
+    background: #fff;
+    break-inside: avoid;
+  }
+
+  body[data-paper='a5'] .print-card {
+    page: family-a5;
+  }
+}
